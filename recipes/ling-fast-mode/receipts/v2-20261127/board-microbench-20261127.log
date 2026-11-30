@@ -1,0 +1,146 @@
+Fri Nov 27 20:45:13 UTC 2026
+ 20:45:13 up 9 days,  2:42,  1 user,  load average: 2.35, 2.09, 2.03
+top - 20:45:13 up 9 days,  2:42,  1 user,  load average: 2.35, 2.09, 2.03
+Tasks: 330 total,   1 running, 329 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  1.1 us,  1.1 sy,  0.0 ni, 91.5 id,  0.0 wa,  0.0 hi,  4.3 si,  2.1 st 
+MiB Mem :  15285.0 total,    207.5 free,   6030.7 used,   9320.7 buff/cache     
+MiB Swap:      0.0 total,      0.0 free,      0.0 used.   9254.2 avail Mem 
+(process table removed from the published copy: no process used more than 10% of a core)
+### kernel bench, core 3, baseline (main + recipe v1 patch)
+exact q4_k rows=1: 0.4033 ns/weight/row  (1.269 ms per call) hash 912a86823ffa54da
+exact q4_k rows=2: 0.2255 ns/weight/row  (1.419 ms per call) hash a635f252a3d26f7
+exact q4_k rows=4: 0.1821 ns/weight/row  (2.292 ms per call) hash a2aad0ae89a7f0f1
+exact q4_k rows=8: 0.1504 ns/weight/row  (3.784 ms per call) hash d6e2d78f821d4d5e
+fast quantize256 one row of 1536: 2.083 us
+fast  q4_k rows=1: 0.0762 ns/weight/row  (0.240 ms per call) hash ca1fe826b32c4f34
+fast  q4_k rows=2: 0.0713 ns/weight/row  (0.448 ms per call) hash ed5e84358e77096a
+fast  q4_k rows=3: 0.0711 ns/weight/row  (0.671 ms per call) hash 2c1ab4914d77f852
+fast  q4_k rows=4: 0.0453 ns/weight/row  (0.570 ms per call) hash 7b8ac60723bbc537
+fast  q4_k rows=6: 0.0549 ns/weight/row  (1.036 ms per call) hash 31296fba281ae654
+fast  q4_k rows=8: 0.0465 ns/weight/row  (1.171 ms per call) hash 9b5981ac6c3389a2
+exact q6_k rows=1: 0.4129 ns/weight/row  (1.299 ms per call) hash d6e7c0e53a653607
+exact q6_k rows=2: 0.2153 ns/weight/row  (1.355 ms per call) hash a613a2f05077dac7
+exact q6_k rows=4: 0.2085 ns/weight/row  (2.624 ms per call) hash 5b828808fbd571db
+exact q6_k rows=8: 0.1578 ns/weight/row  (3.971 ms per call) hash f236897188b198ab
+fast  q6_k rows=1: 0.1326 ns/weight/row  (0.417 ms per call) hash 4928b04ea24d4f28
+fast  q6_k rows=2: 0.1207 ns/weight/row  (0.760 ms per call) hash 8c777792a9c821c
+fast  q6_k rows=3: 0.1228 ns/weight/row  (1.159 ms per call) hash d394575ae6010abf
+fast  q6_k rows=4: 0.0668 ns/weight/row  (0.841 ms per call) hash c03decb89deb0819
+fast  q6_k rows=6: 0.0855 ns/weight/row  (1.614 ms per call) hash 4881995beb44b9ae
+fast  q6_k rows=8: 0.0672 ns/weight/row  (1.691 ms per call) hash d72b6e16c223649e
+### kernel bench, core 3, v2
+exact q4_k rows=1: 0.3989 ns/weight/row  (1.255 ms per call) hash 912a86823ffa54da
+exact q4_k rows=2: 0.2256 ns/weight/row  (1.419 ms per call) hash a635f252a3d26f7
+exact q4_k rows=4: 0.1832 ns/weight/row  (2.306 ms per call) hash a2aad0ae89a7f0f1
+exact q4_k rows=8: 0.1508 ns/weight/row  (3.795 ms per call) hash d6e2d78f821d4d5e
+fast quantize256 one row of 1536: 2.083 us
+fast  q4_k rows=1: 0.0729 ns/weight/row  (0.229 ms per call) hash ca1fe826b32c4f34
+fast  q4_k rows=2: 0.0528 ns/weight/row  (0.332 ms per call) hash ed5e84358e77096a
+fast  q4_k rows=3: 0.0513 ns/weight/row  (0.484 ms per call) hash 2c1ab4914d77f852
+fast  q4_k rows=4: 0.0453 ns/weight/row  (0.570 ms per call) hash 7b8ac60723bbc537
+fast  q4_k rows=6: 0.0479 ns/weight/row  (0.904 ms per call) hash 31296fba281ae654
+fast  q4_k rows=8: 0.0463 ns/weight/row  (1.164 ms per call) hash 9b5981ac6c3389a2
+exact q6_k rows=1: 0.4110 ns/weight/row  (1.293 ms per call) hash d6e7c0e53a653607
+exact q6_k rows=2: 0.2152 ns/weight/row  (1.354 ms per call) hash a613a2f05077dac7
+exact q6_k rows=4: 0.2088 ns/weight/row  (2.627 ms per call) hash 5b828808fbd571db
+exact q6_k rows=8: 0.1572 ns/weight/row  (3.957 ms per call) hash f236897188b198ab
+fast  q6_k rows=1: 0.1286 ns/weight/row  (0.405 ms per call) hash 4928b04ea24d4f28
+fast  q6_k rows=2: 0.0816 ns/weight/row  (0.513 ms per call) hash 8c777792a9c821c
+fast  q6_k rows=3: 0.0728 ns/weight/row  (0.687 ms per call) hash d394575ae6010abf
+fast  q6_k rows=4: 0.0637 ns/weight/row  (0.802 ms per call) hash c03decb89deb0819
+fast  q6_k rows=6: 0.0703 ns/weight/row  (1.328 ms per call) hash 4881995beb44b9ae
+fast  q6_k rows=8: 0.0641 ns/weight/row  (1.612 ms per call) hash d72b6e16c223649e
+### repeat baseline
+exact q4_k rows=1: 0.4034 ns/weight/row  (1.269 ms per call) hash 912a86823ffa54da
+exact q4_k rows=2: 0.2260 ns/weight/row  (1.422 ms per call) hash a635f252a3d26f7
+exact q4_k rows=4: 0.1826 ns/weight/row  (2.298 ms per call) hash a2aad0ae89a7f0f1
+exact q4_k rows=8: 0.1512 ns/weight/row  (3.804 ms per call) hash d6e2d78f821d4d5e
+fast quantize256 one row of 1536: 2.083 us
+fast  q4_k rows=1: 0.0762 ns/weight/row  (0.240 ms per call) hash ca1fe826b32c4f34
+fast  q4_k rows=2: 0.0713 ns/weight/row  (0.449 ms per call) hash ed5e84358e77096a
+fast  q4_k rows=3: 0.0712 ns/weight/row  (0.672 ms per call) hash 2c1ab4914d77f852
+fast  q4_k rows=4: 0.0453 ns/weight/row  (0.570 ms per call) hash 7b8ac60723bbc537
+fast  q4_k rows=6: 0.0549 ns/weight/row  (1.037 ms per call) hash 31296fba281ae654
+fast  q4_k rows=8: 0.0464 ns/weight/row  (1.168 ms per call) hash 9b5981ac6c3389a2
+exact q6_k rows=1: 0.4140 ns/weight/row  (1.302 ms per call) hash d6e7c0e53a653607
+exact q6_k rows=2: 0.2155 ns/weight/row  (1.356 ms per call) hash a613a2f05077dac7
+exact q6_k rows=4: 0.2084 ns/weight/row  (2.622 ms per call) hash 5b828808fbd571db
+exact q6_k rows=8: 0.1568 ns/weight/row  (3.945 ms per call) hash f236897188b198ab
+fast  q6_k rows=1: 0.1325 ns/weight/row  (0.417 ms per call) hash 4928b04ea24d4f28
+fast  q6_k rows=2: 0.1207 ns/weight/row  (0.760 ms per call) hash 8c777792a9c821c
+fast  q6_k rows=3: 0.1224 ns/weight/row  (1.156 ms per call) hash d394575ae6010abf
+fast  q6_k rows=4: 0.0668 ns/weight/row  (0.841 ms per call) hash c03decb89deb0819
+fast  q6_k rows=6: 0.0858 ns/weight/row  (1.619 ms per call) hash 4881995beb44b9ae
+fast  q6_k rows=8: 0.0669 ns/weight/row  (1.684 ms per call) hash d72b6e16c223649e
+### repeat v2
+exact q4_k rows=1: 0.4006 ns/weight/row  (1.260 ms per call) hash 912a86823ffa54da
+exact q4_k rows=2: 0.2255 ns/weight/row  (1.419 ms per call) hash a635f252a3d26f7
+exact q4_k rows=4: 0.1827 ns/weight/row  (2.299 ms per call) hash a2aad0ae89a7f0f1
+exact q4_k rows=8: 0.1504 ns/weight/row  (3.785 ms per call) hash d6e2d78f821d4d5e
+fast quantize256 one row of 1536: 2.083 us
+fast  q4_k rows=1: 0.0731 ns/weight/row  (0.230 ms per call) hash ca1fe826b32c4f34
+fast  q4_k rows=2: 0.0533 ns/weight/row  (0.335 ms per call) hash ed5e84358e77096a
+fast  q4_k rows=3: 0.0515 ns/weight/row  (0.486 ms per call) hash 2c1ab4914d77f852
+fast  q4_k rows=4: 0.0453 ns/weight/row  (0.570 ms per call) hash 7b8ac60723bbc537
+fast  q4_k rows=6: 0.0480 ns/weight/row  (0.905 ms per call) hash 31296fba281ae654
+fast  q4_k rows=8: 0.0463 ns/weight/row  (1.164 ms per call) hash 9b5981ac6c3389a2
+exact q6_k rows=1: 0.4110 ns/weight/row  (1.293 ms per call) hash d6e7c0e53a653607
+exact q6_k rows=2: 0.2150 ns/weight/row  (1.353 ms per call) hash a613a2f05077dac7
+exact q6_k rows=4: 0.2087 ns/weight/row  (2.626 ms per call) hash 5b828808fbd571db
+exact q6_k rows=8: 0.1569 ns/weight/row  (3.950 ms per call) hash f236897188b198ab
+fast  q6_k rows=1: 0.1281 ns/weight/row  (0.403 ms per call) hash 4928b04ea24d4f28
+fast  q6_k rows=2: 0.0818 ns/weight/row  (0.514 ms per call) hash 8c777792a9c821c
+fast  q6_k rows=3: 0.0726 ns/weight/row  (0.685 ms per call) hash d394575ae6010abf
+fast  q6_k rows=4: 0.0636 ns/weight/row  (0.800 ms per call) hash c03decb89deb0819
+fast  q6_k rows=6: 0.0702 ns/weight/row  (1.325 ms per call) hash 4881995beb44b9ae
+fast  q6_k rows=8: 0.0642 ns/weight/row  (1.615 ms per call) hash d72b6e16c223649e
+### exact kernels, core 3, upstream main
+exact q4_k rows=1: 0.3996 ns/weight/row  (1.257 ms per call) hash 912a86823ffa54da
+exact q4_k rows=2: 0.2255 ns/weight/row  (1.419 ms per call) hash a635f252a3d26f7
+exact q4_k rows=4: 0.1834 ns/weight/row  (2.308 ms per call) hash a2aad0ae89a7f0f1
+exact q4_k rows=8: 0.1509 ns/weight/row  (3.799 ms per call) hash d6e2d78f821d4d5e
+exact q6_k rows=1: 0.4118 ns/weight/row  (1.295 ms per call) hash d6e7c0e53a653607
+exact q6_k rows=2: 0.2154 ns/weight/row  (1.355 ms per call) hash a613a2f05077dac7
+exact q6_k rows=4: 0.2067 ns/weight/row  (2.601 ms per call) hash 5b828808fbd571db
+exact q6_k rows=8: 0.1571 ns/weight/row  (3.953 ms per call) hash f236897188b198ab
+### MLA mixer, upstream main, core 3
+context 64: 8-row append 18.632 ms (2.329 ms a row)
+context 72: 1-row append best 2.395 ms
+context 128: 8-row append 21.450 ms (2.681 ms a row)
+context 136: 1-row append best 2.872 ms
+context 256: 8-row append 28.839 ms (3.605 ms a row)
+context 264: 1-row append best 4.366 ms
+context 512: 8-row append 50.558 ms (6.320 ms a row)
+context 520: 1-row append best 6.997 ms
+context 640: 8-row append 59.883 ms (7.485 ms a row)
+context 648: 1-row append best 8.131 ms
+threads 1 pooled false digest 164887c83f5cbe67
+### MLA mixer, new, core 3
+context 64: 8-row append 6.604 ms (0.825 ms a row)
+context 72: 1-row append best 0.987 ms
+context 128: 8-row append 7.839 ms (0.980 ms a row)
+context 136: 1-row append best 1.180 ms
+context 256: 8-row append 11.223 ms (1.403 ms a row)
+context 264: 1-row append best 1.588 ms
+context 512: 8-row append 17.600 ms (2.200 ms a row)
+context 520: 1-row append best 2.515 ms
+context 640: 8-row append 20.002 ms (2.500 ms a row)
+context 648: 1-row append best 2.851 ms
+threads 1 pooled false digest 164887c83f5cbe67
+### MLA mixer, new, 4 threads cores 0,3,5,7
+context 64: 8-row append 2.242 ms (0.280 ms a row)
+context 72: 1-row append best 0.425 ms
+context 128: 8-row append 2.907 ms (0.363 ms a row)
+context 136: 1-row append best 0.516 ms
+context 256: 8-row append 4.514 ms (0.564 ms a row)
+context 264: 1-row append best 0.726 ms
+context 512: 8-row append 7.461 ms (0.933 ms a row)
+context 520: 1-row append best 1.122 ms
+context 640: 8-row append 9.043 ms (1.130 ms a row)
+context 648: 1-row append best 1.283 ms
+threads 4 pooled true digest 164887c83f5cbe67
+58b320a80d346dfab75caa1022cfedd9b977991443dbaeaea839b23b441c3d74  kbench-base2-a64
+3091d3b04a8b0967b8c46dbd4c6f422521a8c2c9a4b526df9a91f2ff2b9bab91  kbench-final-a64
+50c94919eaff8b250b513e3b7cf59315c1ea6482418b1827a6f54ede76e8a83b  kbench-exactbase-a64
+b290595d982ced19d24da5374cf59960d5143250d2257aef773b5d3472baf1c2  mla-base-a64
+cf409a29b0c4970ed0d82bd13cd567d1de29e3ad0454557f348ee90ce4963d51  mla-new-a64

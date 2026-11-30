@@ -35,11 +35,14 @@ for reviewing our work on it.
   slightly faster than llama.cpp's CPU build on this board (20.1), and reads prompts more slowly (49.2).
 - **Exact and fast.** The exact mode matches a scalar reference bit for bit; on this board it generates about 5.1 tokens
   a second (four threads, a 37-token prompt, 32 tokens). The fast mode uses 8-bit integer dot products, is not
-  bit-exact and can change output tokens, so TensorFold does not take it; it stays on our own branch, and the speed
-  above is not a TensorFold figure.
-- **Status.** The exact ARM CPU decoder is in review as
-  [ashhart/TensorFold#4266](https://github.com/ashhart/TensorFold/pull/4266), not yet in a TensorFold release. Build and
-  run steps are in that PR's recipe, `docs/recipes/ling-3.0-tiny-cpu.md`. Our Metal forward for Ling
+  bit-exact and can change output tokens, so TensorFold does not take it; we keep it outside TensorFold, and the speed
+  above is not a TensorFold figure. It is published here as a one-patch recipe on TensorFold, with its receipts:
+  [`recipes/ling-fast-mode/`](recipes/ling-fast-mode/). Its v2 (faster start-up, same output as v1) has not been
+  timed on the whole model on this board yet; the 38.4 / 21.2 figures are v1's.
+- **Status.** The exact ARM CPU decoder is in TensorFold since
+  [1.3.5](https://github.com/ashhart/TensorFold/releases/tag/v1.3.5) (merged as
+  [ashhart/TensorFold#4266](https://github.com/ashhart/TensorFold/pull/4266)). Build and run steps are in TensorFold's
+  `docs/recipes/ling-3.0-tiny-cpu.md`. Our Metal forward for Ling
   ([#3919](https://github.com/ashhart/TensorFold/pull/3919)) is merged.
 - **Latency** in the voice demo today is about 10 to 14 seconds from the end of a spoken question to the first spoken
   word; most of it is speech recognition. We are working on it. The voice app itself will be published in this repo.

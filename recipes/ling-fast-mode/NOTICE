@@ -1,0 +1,19 @@
+Ling-3.0-tiny ARM CPU Fast Mode Recipe (for TensorFold)
+Copyright 2026 ThinkOff
+
+This recipe is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Upstream and third-party attributions:
+
+1. TensorFold (https://github.com/ashhart/TensorFold)
+   By Ash Hart (@ashhart), licensed under the Apache License, Version 2.0.
+   This patch applies on top of TensorFold commit c464c9128b857ccc02f072c3a75c16bae2f54f4f (and on ac4cb4f538f2d2f194c3872ca5594770fd793cf2, the v1 base: no Ling file differs between them).
+
+2. llama.cpp (https://github.com/ggml-org/llama.cpp)
+   Licensed under the MIT License.
+   The 8-row Q4_K and Q6_K SDOT repack layout and inner loops in
+   zig/src/families/ling/cpu_gguf_repack8.zig are derived from llama.cpp's
+   ARM repack kernels (attribution preserved in that file header).
+
+3. Ling-3.0-tiny-GGUF (https://huggingface.co/inclusionAI/Ling-3.0-tiny-GGUF)
+   By inclusionAI. Model weights are downloaded separately by the user.

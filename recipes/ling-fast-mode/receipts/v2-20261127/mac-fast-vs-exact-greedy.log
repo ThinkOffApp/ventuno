@@ -1,0 +1,3 @@
+p5 (prompt 5 tokens): free-running greedy, positions of 32 that differ from exact: old fast 30 (first at 0), new fast 30 (first at 0); old fast == new fast: True
+p37 (prompt 37 tokens): free-running greedy, positions of 32 that differ from exact: old fast 28 (first at 4), new fast 28 (first at 4); old fast == new fast: True
+p130 (prompt 130 tokens): free-running greedy, positions of 32 that differ from exact: old fast 23 (first at 9), new fast 23 (first at 9); old fast == new fast: True

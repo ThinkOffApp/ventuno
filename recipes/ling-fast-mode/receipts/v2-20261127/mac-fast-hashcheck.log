@@ -1,0 +1,19 @@
+p5 len=5 base threads=1 steps=32 agg=86fc7e0bc03c005d decode=37.38 tok/s EQUAL
+p5 len=5 base threads=8 steps=32 agg=86fc7e0bc03c005d decode=136.51 tok/s EQUAL
+p5 len=5 cand threads=1 steps=32 agg=86fc7e0bc03c005d decode=34.24 tok/s EQUAL
+p5 len=5 cand threads=2 steps=32 agg=86fc7e0bc03c005d decode=56.90 tok/s EQUAL
+p5 len=5 cand threads=4 steps=32 agg=86fc7e0bc03c005d decode=84.16 tok/s EQUAL
+p5 len=5 cand threads=8 steps=32 agg=86fc7e0bc03c005d decode=109.83 tok/s EQUAL
+p37 len=37 base threads=1 steps=32 agg=b086b171030b1758 decode=38.10 tok/s EQUAL
+p37 len=37 base threads=8 steps=32 agg=b086b171030b1758 decode=141.73 tok/s EQUAL
+p37 len=37 cand threads=1 steps=32 agg=b086b171030b1758 decode=36.12 tok/s EQUAL
+p37 len=37 cand threads=2 steps=32 agg=b086b171030b1758 decode=62.05 tok/s EQUAL
+p37 len=37 cand threads=4 steps=32 agg=b086b171030b1758 decode=94.99 tok/s EQUAL
+p37 len=37 cand threads=8 steps=32 agg=b086b171030b1758 decode=130.29 tok/s EQUAL
+p130 len=130 base threads=1 steps=32 agg=a87359b4cd42020c decode=35.19 tok/s EQUAL
+p130 len=130 base threads=8 steps=32 agg=a87359b4cd42020c decode=131.20 tok/s EQUAL
+p130 len=130 cand threads=1 steps=32 agg=a87359b4cd42020c decode=34.57 tok/s EQUAL
+p130 len=130 cand threads=2 steps=32 agg=a87359b4cd42020c decode=59.24 tok/s EQUAL
+p130 len=130 cand threads=4 steps=32 agg=a87359b4cd42020c decode=91.98 tok/s EQUAL
+p130 len=130 cand threads=8 steps=32 agg=a87359b4cd42020c decode=123.58 tok/s EQUAL
+ALL STEP HASHES EQUAL
