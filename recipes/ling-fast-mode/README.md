@@ -118,6 +118,8 @@ Hardware: Arduino VENTUNO Q (Qualcomm Dragonwing IQ8, aarch64 Linux, 4 fast core
 | v2 `--fast` | 4 | not measured, pending | not measured, pending | Same output as v1; kernels above |
 | `llama.cpp` `7fe450e` CPU (measured 2 Oct 2026) | 4 | **49.2** | **20.1** | Older reference, not a same-day comparison |
 
+`tg128` here feeds 128 fixed random token ids, one per step from a reset state (see `receipts/v1-20261121/provenance.json`): it measures decode speed, not autoregressive generation of an answer.
+
 `llama.cpp`'s prompt speed (49.2 tok/s) is faster than v1's (38.4 tok/s) on this board. v2 has not been shown to close that gap.
 
 ### Fast against exact

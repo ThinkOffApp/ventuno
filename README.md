@@ -31,8 +31,9 @@ engine by Ash ([@ashhart](https://github.com/ashhart)), on the board's ARM CPU. 
 for reviewing our work on it.
 
 - **Speed in our fast mode**, four fast CPU cores, the same file and benchmark shape as the table above: 38.4 tokens a
-  second reading a 512-token prompt and 21.2 generating 128 tokens (three runs, 21 November 2026). That generates
-  slightly faster than llama.cpp's CPU build on this board (20.1), and reads prompts more slowly (49.2).
+  second reading a 512-token prompt and 21.2 decoding 128 tokens (three runs, 21 November 2026). That decodes
+  slightly faster than llama.cpp's CPU build on this board (20.1), and reads prompts more slowly (49.2). The decode
+  figure feeds 128 fixed random token ids one step at a time: it measures decode speed, not a free-running answer.
 - **Exact and fast.** The exact mode matches a scalar reference bit for bit; on this board it generates about 5.1 tokens
   a second (four threads, a 37-token prompt, 32 tokens). The fast mode uses 8-bit integer dot products, is not
   bit-exact and can change output tokens, so TensorFold does not take it; we keep it outside TensorFold, and the speed
