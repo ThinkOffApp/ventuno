@@ -11,7 +11,7 @@ All figures below are for **our fast mode on top of TensorFold**, not upstream T
 
 v2 is v1 plus three changes. None of them changes fast-mode output: on the same GGUF, every step's full-logits hash (`--step-hashes`) of v2 equals v1's for prompts of 5, 37 and 130 tokens at 1, 2, 4 and 8 threads.
 
-1. **Start-up no longer hashes 9.6 GB.** v1 hashed the whole GGUF and the whole cache on every `--fast` start (about 50 s on the VENTUNO Q). v2 checks file size, inode, mtime and ctime, and a sampled SHA-256 of each file: its length, its head (the GGUF's metadata and tensor table; the cache's entry table) and 256 blocks of 64 KiB spread evenly up to the last byte. `--verify-cache` checks every byte, as v1 always did. The cache is synced to disk before it is renamed into place.
+1. **Start-up no longer hashes 9.6 GB.** v1 hashed the whole GGUF and the whole cache on every `--fast` start (about 50 s on the VENTUNO Q, an observation with no raw log kept). v2 checks file size, inode, mtime and ctime, and a sampled SHA-256 of each file: its length, its head (the GGUF's metadata and tensor table; the cache's entry table) and 256 blocks of 64 KiB spread evenly up to the last byte. `--verify-cache` checks every byte, as v1 always did. The cache is synced to disk before it is renamed into place.
    - **What the sampled check does not cover:** it hashes about 16 MiB of each 4.8 GB file (256 blocks of 64 KiB, plus the head). Silent bit rot or bad blocks anywhere in the other 99.7% go unnoticed until `--verify-cache` is run, and so does a deliberate edit that keeps size, inode, mtime and ctime and avoids the sampled bytes. This matters most on small boards with SD cards, eMMC or removable drives, where such damage is likeliest. The result would be wrong weights, so wrong tokens, not out-of-bounds reads: all offsets and lengths come from tables that are hashed in full. Run with `--verify-cache` after a crash, a power loss, a disk error, on a schedule if the storage is not trusted, or when in doubt.
    - The amount sampled is fixed by the program, not read from the cache: a cache whose header names any other sampling is rebuilt.
    - The cache file is synced before the rename, but its directory is not synced after it (Zig 0.17's `std.Io.Dir` has no sync). After a power loss right after the first build the cache may be missing and is then built again; it is not left half-written under its final name.
@@ -106,7 +106,7 @@ These are kernel times, not tokens per second. A prompt chunk of 8 rows uses the
 | Arduino VENTUNO Q (21 Nov, v1 only) | about 50 s | not measured, pending | not measured, pending |
 | Apple M5 Max, warm page cache (27 Nov) | 3.8 to 8.5 s | 0.02 to 0.06 s | 3.9 to 9.4 s |
 
-The Mac runs used a Q4_K_M file quantized locally from the BF16 weights (same size and tensor kinds as the published GGUF, different bytes), because the published file was not at hand. Another program was loading the Mac during some of these runs, which is why the ranges are wide; the Mac figures show the order of magnitude only. No whole-model fast-mode throughput from the Mac is reported: those runs were disturbed and are not results.
+The Mac runs used a Q4_K_M file quantized locally from the BF16 weights (same size and tensor kinds as the published GGUF, different bytes), because the published file was not at hand. Another program was loading the Mac during some of these runs, which is why the ranges are wide; the Mac figures show the order of magnitude only. No raw logs were kept for any start-up time in this table, so treat them as observations, not receipts. No whole-model fast-mode throughput from the Mac is reported: those runs were disturbed and are not results.
 
 ### Whole model, Arduino VENTUNO Q, v1 build, 21 Nov 2026 (unchanged from the v1 recipe)
 
@@ -116,7 +116,7 @@ Hardware: Arduino VENTUNO Q (Qualcomm Dragonwing IQ8, aarch64 Linux, 4 fast core
 |---|---:|---:|---:|---|
 | v1 `--fast` (measured 21 Nov 2026) | 4 | **38.4** (38.11 to 38.96) | **21.2** (20.78 to 21.59) | Approximate SDOT, cache v5, pre-rebase `ab0e78818` |
 | v2 `--fast` | 4 | not measured, pending | not measured, pending | Same output as v1; kernels above |
-| `llama.cpp` `7fe450e` CPU (measured 2 Oct 2026) | 4 | **49.2** | **20.1** | Older reference, not a same-day comparison |
+| `llama.cpp` `7fe450e` CPU (measured 2 Oct 2026) | 4 | **49.2** | **20.1** | Older reference, not a same-day comparison; receipt in this repo: [`results/ventuno/results-ventuno-dotprod/`](../../results/ventuno/results-ventuno-dotprod/) |
 
 `tg128` here feeds 128 fixed random token ids, one per step from a reset state (see `receipts/v1-20261121/provenance.json`): it measures decode speed, not autoregressive generation of an answer.
 
