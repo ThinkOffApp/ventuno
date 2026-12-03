@@ -1,0 +1,93 @@
+Exact commands of the 2 Dec 2026 whole-model run on the VENTUNO Q
+=================================================================
+
+All times UTC. Board: arduino@BOARD_ADDRESS, reached with
+  ssh -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=10 -o ServerAliveInterval=30 -i ~/.ssh/BOARD_KEY arduino@BOARD_ADDRESS '<command>'
+  scp -q -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=10 -i ~/.ssh/BOARD_KEY <files> arduino@BOARD_ADDRESS:<dir>
+No sudo was used, with or without a password. known_hosts was not changed.
+
+RUN=BOARD_HOME/ling-v2-wholemodel-20261202        (new folder on the board, made by this run)
+MODEL=/mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf
+
+Everything that ran on the board is in board-scripts/ (the copies there have the same SHA-256 as the files on the board):
+  lib.sh        paths, the list of the three demo services, log/snapshot helpers
+  preflight.sh  18:13:56  services still running: binary hashes, core types, model SHA-256, check that v1 will accept the existing v5 cache
+  run.sh        18:16:04 to 18:54:15  stage 1
+  run2.sh       18:59:41 to 19:16:26  stage 2
+  sampler.py    every 5 s: CPU zone temperatures, cpufreq, busy % per core (pinned to core 6, nice 19)
+  pcstat.py     page-cache residency of a file (mincore); with --evict: posix_fadvise(DONTNEED) on it. No root needed.
+  hashcheck.py, cardsum.py   unchanged copies from ../v2-20261127/
+
+1. Build on the Mac: build/BUILD-COMMANDS.txt
+
+2. Copy to the board (18:13)
+  ssh ... 'test ! -e BOARD_HOME/ling-v2-wholemodel-20261202 && mkdir -p BOARD_HOME/ling-v2-wholemodel-20261202/bin BOARD_HOME/ling-v2-wholemodel-20261202/logs'
+  scp ... ling-card-bench-v1 ling-card-bench-v2 ling-cpu-decode-v1 ling-cpu-decode-v2  ...:$RUN/bin/
+  scp ... pcstat.py lib.sh preflight.sh hashcheck.py cardsum.py run.sh sampler.py     ...:$RUN/
+  ssh ... 'cd $RUN && chmod +x bin/* *.sh *.py && sha256sum bin/*'
+
+3. Preflight (services running)
+  ssh ... 'bash BOARD_HOME/ling-v2-wholemodel-20261202/preflight.sh'    -> logs/preflight.log, logs/model.sha256, logs/state-00-*.txt
+
+4. Stage 1
+  ssh ... 'cd $RUN && nohup setsid bash run.sh > logs/run.out 2>&1 < /dev/null &'
+  What run.sh ran, in this order (P = taskset -c 0,3,5,7):
+    systemd-run --user --quiet --on-active=3h --unit=ling-v2-wholemodel-deadman /usr/bin/systemctl --user start <the three services>
+        (safety net only: had the driver been killed, the services would have come back after 3 hours. Removed at the end.)
+    systemctl --user stop notes-proxy.service ling-tensorfold-q4-cache.service ling-server.service            18:16:07
+    $P ./bin/ling-card-bench-v2 --fast $MODEL 4 0                              first v2 start, builds $MODEL.tf_repack8.v6
+    python3 hashcheck.py ./bin/ling-cpu-decode-v1 ./bin/ling-cpu-decode-v2 $MODEL --fast --prefix "$P"
+    $P ./bin/ling-cpu-decode-v1 --fast --step-hashes $MODEL <37 ids> 32 4      (ids: P37 in run.sh)
+    $P ./bin/ling-cpu-decode-v2 --fast --step-hashes $MODEL <37 ids> 32 4
+    six times, 30 s pause before each, order v1 v2 v2 v1 v1 v2:
+      taskset -c 0,3,5,7 ./bin/ling-card-bench-<v1|v2> --fast $MODEL 4        (1 warm-up + 3 measured repeats of pp512, then of tg128)
+    start-up, REPEATS=0 so the process ends after opening:
+      $P ./bin/ling-card-bench-v2 --fast $MODEL 4 0                            x3 (page cache as the bench left it), later x5 (all resident)
+      $P ./bin/ling-card-bench-v2 --fast --verify-cache $MODEL 4 0             x3
+      $P ./bin/ling-card-bench-v1 --fast $MODEL 4 0                            x3
+    start-up from disk: before each, python3 pcstat.py --evict $MODEL $MODEL.tf_repack8.v5 $MODEL.tf_repack8.v6
+      $P ./bin/ling-card-bench-v2 --fast $MODEL 4 2                            x1 (with 1 warm-up + 1 measured repeat after the cold open)
+      $P ./bin/ling-card-bench-v2 --fast $MODEL 4 0                            x2
+      $P ./bin/ling-card-bench-v2 --fast --verify-cache $MODEL 4 0             x1
+      $P ./bin/ling-card-bench-v1 --fast $MODEL 4 0                            x1
+    taskset -c 0-3 ./bin/ling-card-bench-v1 --fast $MODEL 4                    then the same with v2 (round 1 on the four A78C cores)
+    systemctl --user start ling-server.service ; wait for /health ; systemctl --user start ling-tensorfold-q4-cache.service ; systemctl --user start notes-proxy.service      18:53:49
+    systemctl --user stop ling-v2-wholemodel-deadman.timer
+
+5. Stage 2 (added after stage 1 showed that CPUs 5 and 7 are Cortex-A55 on this boot)
+  scp ... run2.sh ...:$RUN/
+  ssh ... 'cd $RUN && chmod +x run2.sh && (nohup setsid bash run2.sh > logs/run2.out 2>&1 < /dev/null &)'
+  What run2.sh ran:
+    the same dead-man timer and the same stop of the three services                                            18:59:45
+    four times, 30 s pause before each, order v2 v1 v1 v2:
+      taskset -c 0-3 ./bin/ling-card-bench-<v1|v2> --fast $MODEL 4
+    start-up on taskset -c 0-3, REPEATS=0: v2 --fast --verify-cache x3, v2 --fast x3, v1 --fast x3
+    control with the binary measured on 21 Nov:
+      cp BOARD_HOME/ling-r5-card-bench bin/ling-card-bench-21nov-r5         (SHA-256 checked against ../v1-20261121/provenance.json)
+      mkdir -p /mnt/nvme/ling-v2-wholemodel-20261202 && ln -s $MODEL /mnt/nvme/ling-v2-wholemodel-20261202/Ling-3.0-tiny-Q4_K_M.gguf
+          (that binary would otherwise open, and could replace, the .tf_repack8.v5 beside the model; through the link it built its own copy there)
+      taskset -c 0-3     ./bin/ling-card-bench-21nov-r5 /mnt/nvme/ling-v2-wholemodel-20261202/Ling-3.0-tiny-Q4_K_M.gguf prefill
+      taskset -c 0,3,5,7 ./bin/ling-card-bench-21nov-r5 /mnt/nvme/ling-v2-wholemodel-20261202/Ling-3.0-tiny-Q4_K_M.gguf prefill
+      taskset -c 0-3     ./bin/ling-card-bench-21nov-r5 /mnt/nvme/ling-v2-wholemodel-20261202/Ling-3.0-tiny-Q4_K_M.gguf prefill
+          ("BINARY MODEL prefill" is the 21 Nov command line; 4 threads are fixed inside that binary)
+    the same restart of the three services                                                                     19:16:10
+
+6. Clean-up by hand (19:16:52), only files this run had made
+  ssh ... 'A=/mnt/nvme/ling-v2-wholemodel-20261202; rm $A/Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5 && rm $A/Ling-3.0-tiny-Q4_K_M.gguf && rmdir $A'
+      (the 4.8 GB duplicate v5 cache built by the control, the symlink, and the then empty folder)
+  Read-only checks afterwards: logs/final-check.txt (19:16:53), logs/final-check-2.txt (19:22:54)
+
+   While the drivers ran, the Mac polled them over ssh: a shell on the board that looked into logs/driver.log every 15 s
+   (ssh ... 'timeout 170 bash -c "until grep -q <marker> driver.log; do sleep 15; done"; tail driver.log'). Those shells were not pinned.
+   Logs were copied back with: ssh ... 'cd $RUN && tar cz logs' | tar xz   (18:59:50, between the stages and before the first stage 2
+   run, pinned to cores 4-7; and 19:17:05, after everything).
+
+7. Read only, for the comparison with 21 Nov
+  /var/log/syslog.1 and syslog.2.gz kernel boot lines                    -> logs/boot-history-cpu-numbering.txt
+  BOARD_HOME/ling-r5-board-20261121.py and its receipt.json           -> reference-21nov-from-board/
+
+8. Numbers
+  python3 summarize.py            (reads logs/, prints every figure used in SUMMARY.md)
+
+Left on the board: $RUN (34 MB: five binaries, scripts, logs) and $MODEL.tf_repack8.v6 (4,793,146,896 bytes, built 18:17:00).
+Nothing else beside the model was created, changed or removed (logs/final-check.txt lists the folder with time stamps).

@@ -1,0 +1,142 @@
+== 99-after-restore == 2026-12-02T18:54:11Z
+-- uptime
+ 18:54:11 up  1:01,  3 users,  load average: 2.92, 3.01, 3.15
+-- kernel
+Linux ventunoq 6.8.0-1089-qcom #94-Ubuntu SMP PREEMPT_DYNAMIC Wed Sep 23 22:19:40 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
+-- memory (MiB)
+               total        used        free      shared  buff/cache   available
+Mem:           15284        6106         171          71        9318        9177
+Swap:              0           0           0
+-- cpufreq policies
+policy0 cpus=0 1 governor=schedutil min=902400 max=2112000 cpuinfo_max=2112000 cur=1420800
+policy2 cpus=2 3 governor=ondemand min=940800 max=2361600 cpuinfo_max=2361600 cur=940800
+policy4 cpus=4 5 6 7 governor=schedutil min=844800 max=1958400 cpuinfo_max=1958400 cur=1459200
+-- power profile
+balanced
+-- thermal zones (milli degC)
+thermal_zone0 aoss-2-thermal 36200
+thermal_zone1 cpu-1-0-0-thermal 36200
+thermal_zone10 aoss-3-thermal 35800
+thermal_zone11 cpu-1-0-1-thermal 36200
+thermal_zone12 cpu-1-1-1-thermal 35800
+thermal_zone13 cpu-1-2-1-thermal 36500
+thermal_zone14 cpu-1-3-1-thermal 36200
+thermal_zone15 nsp-0-0-1-thermal 35800
+thermal_zone16 nsp-0-1-1-thermal 36200
+thermal_zone17 nsp-0-2-1-thermal 36200
+thermal_zone18 ddrss-1-thermal 36200
+thermal_zone19 cpuss-1-1-thermal 36200
+thermal_zone2 cpu-1-1-0-thermal 36200
+thermal_zone20 aoss-0-thermal 36200
+thermal_zone21 cpu-0-0-0-thermal 36200
+thermal_zone22 pmm8620au_0_sail_xo 40572
+thermal_zone23 cpu-0-1-0-thermal 36200
+thermal_zone24 pmm8620au_0_ufs0 36381
+thermal_zone25 cpu-0-2-0-thermal 36200
+thermal_zone26 cpu-0-3-0-thermal 36200
+thermal_zone27 pmm8620au_0_xo 39808
+thermal_zone28 gpuss-0-thermal 36200
+thermal_zone29 audio-thermal 35800
+thermal_zone3 cpu-1-2-0-thermal 36200
+thermal_zone30 camss-0-thermal 36200
+thermal_zone31 pmm8650au_1_sdram 41260
+thermal_zone32 pcie-0-thermal 36500
+thermal_zone33 cpuss-0-0-thermal 36200
+thermal_zone34 pmm8620au_0_mbg_tz 36268
+thermal_zone35 aoss-1-thermal 36800
+thermal_zone36 cpu-0-0-1-thermal 36000
+thermal_zone37 pmm8650au_1_mbg_tz 36770
+thermal_zone38 cpu-0-1-1-thermal 36400
+thermal_zone39 pmm8620au-0-therm 36201
+thermal_zone4 cpu-1-3-0-thermal 36500
+thermal_zone40 cpu-0-2-1-thermal 36400
+thermal_zone41 cpu-0-3-1-thermal 36000
+thermal_zone42 pmm8650au-1-therm 36736
+thermal_zone43 gpuss-1-thermal 36400
+thermal_zone44 video-thermal 36400
+thermal_zone45 camss-1-thermal 36400
+thermal_zone46 pcie-1-thermal 37100
+thermal_zone47 cpuss-0-1-thermal 36800
+thermal_zone5 nsp-0-0-0-thermal 36500
+thermal_zone6 nsp-0-1-0-thermal 35400
+thermal_zone7 nsp-0-2-0-thermal 36200
+thermal_zone8 ddrss-0-thermal 36500
+thermal_zone9 cpuss-1-0-thermal 36900
+-- demo services (systemd --user)
+ling-server.service: active pid=12824
+ling-tensorfold-q4-cache.service: active pid=12893
+notes-proxy.service: active pid=12911
+-- running user services
+  dbus.service                                                     loaded active running D-Bus User Message Bus
+  filter-chain.service                                             loaded active running PipeWire filter chain daemon
+  ling-server.service                                              loaded active running Ling 3.0 tiny llama-server (CPU, loopback 8089)
+  ling-tensorfold-q4-cache.service                                 loaded active running Ling on TensorFold 4 bit, cached weights and four CPU cores
+  notes-proxy.service                                              loaded active running Notes proxy in front of Ling (loopback 8090)
+  pipewire-pulse.service                                           loaded active running PipeWire PulseAudio
+  pipewire.service                                                 loaded active running PipeWire Multimedia Service
+  snap.snapd-desktop-integration.snapd-desktop-integration.service loaded active running Service for snap application snapd-desktop-integration.snapd-desktop-integration
+  wireplumber.service                                              loaded active running Multimedia Service Session Manager
+  xdg-document-portal.service                                      loaded active running flatpak document portal service
+  xdg-permission-store.service                                     loaded active running sandboxed app permission store
+-- running system services
+accounts-daemon.service adbd.service adsprpcd.service arduino-app-cli.service arduino-cloud-connector.service arduino-router-serial.service arduino-router.service avahi-daemon.service bluealsa-aplay.service bluealsa.service bluetooth.service carwatch-chat.service carwatch-obd.service cdsprpcd.service colord.service containerd.service cron.service cups-browsed.service cups.service dbus.service docker.service fwupd.service gdm.service gdsprpcd.service gnome-remote-desktop.service kerneloops.service ModemManager.service multipathd.service NetworkManager.service pd-mapper.service polkit.service power-profiles-daemon.service property-vault.service qrtr-ns.service rsyslog.service rtkit-daemon.service serial-getty@ttyMSM0.service snapd.service ssh.service switcheroo-control.service systemd-journald.service systemd-logind.service systemd-oomd.service systemd-resolved.service systemd-timesyncd.service systemd-udevd.service udisks2.service unattended-upgrades.service upower.service user@1000.service user@123.service wpa_supplicant.service 
+-- docker containers
+-- top (one batch sample)
+top - 18:54:14 up  1:01,  3 users,  load average: 2.92, 3.01, 3.15
+Tasks: 385 total,   1 running, 384 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  1.2 us,  4.2 sy,  0.0 ni, 92.7 id,  1.2 wa,  0.0 hi,  0.0 si,  0.6 st 
+MiB Mem :  15285.0 total,    134.5 free,   6116.9 used,   9345.2 buff/cache     
+MiB Swap:      0.0 total,      0.0 free,      0.0 used.   9168.1 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+  13314 arduino   20   0   14788   5060   2980 R  22.2   0.0   0:00.13 top
+      1 root      20   0   25280  15008   8192 S   0.0   0.1   0:18.84 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.05 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.07 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:03.21 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.08 migration/0
+     19 root     -51   0       0      0      0 S   0.0   0.0   0:00.00 idle_inject/0
+     20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     21 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+-- processes by resident memory
+    PID USER     %CPU %MEM   RSS ELAPSED COMMAND
+  12824 arduino  71.3 57.9 9077536    25 BOARD_HOME/llama-npu-7fe450e/bin/llama-server -m /mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf --host 127.0.0.1 --port 8089 -t 4 -c 4096 --no-webui --device none
+  12893 arduino   6.4  1.0 166540      7 BOARD_HOME/tensorfold-ling-8x4-serve serve /mnt/nvme/models/Ling-3.0-tiny-fp8-2eaebc69 --host 127.0.0.1 --port 8097 --name ling --context 512 --parallel 1 --max-inflight 1 --ma
+  12911 arduino  11.9  0.9 145420      6 BOARD_HOME/notes-proxy/venv/bin/python -m notes_proxy --upstream http://127.0.0.1:8089 --host 127.0.0.1 --port 8090 --owner OWNER --store BOARD_HOME/notes/ling.jsonl --toke
+   2568 gdm       0.4  0.6 101888   3686 /usr/bin/gnome-shell
+   2719 gdm       0.0  0.2 32208    3684 /usr/bin/Xwayland :1024 -rootless -noreset -accessx -core -auth /run/user/123/.mutter-Xwaylandauth.1UNMZ3 -listenfd 4 -listenfd 5 -displayfd 6 -initfd 7 -byteswappedclients
+   2041 root      0.0  0.1 31160    3689 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock
+   3342 root      0.2  0.1 29848    3608 /usr/libexec/fwupd/fwupd
+   2969 gdm       0.0  0.1 27688    3682 /usr/libexec/mutter-x11-frames
+    668 root      0.0  0.1 26892    3704 /sbin/multipathd -d -s
+   2993 gdm       0.0  0.1 22324    3682 /usr/libexec/ibus-x11 --kill-daemon
+   1945 root      0.1  0.1 20704    3695 /usr/bin/containerd
+-- listening TCP
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess
+LISTEN 0      4096       127.0.0.1:5683       0.0.0.0:*          
+LISTEN 0      4096         0.0.0.0:22         0.0.0.0:*          
+LISTEN 0      128        127.0.0.1:8097       0.0.0.0:*          
+LISTEN 0      512        127.0.0.1:8089       0.0.0.0:*          
+LISTEN 0      128        127.0.0.1:8090       0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:7500       0.0.0.0:*          
+LISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:8800       0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:631        0.0.0.0:*          
+LISTEN 0      4096      127.0.0.54:53         0.0.0.0:*          
+LISTEN 0      5            0.0.0.0:8088       0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:36161      0.0.0.0:*          
+LISTEN 0      4096            [::]:22            [::]:*          
+LISTEN 0      4096           [::1]:631           [::]:*          
+-- page cache
+Ling-3.0-tiny-Q4_K_M.gguf: 1147232/1177709 pages in page cache = 97.4% (4.38 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 151264/1170202 pages in page cache = 12.9% (0.58 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1003059/1170202 pages in page cache = 85.7% (3.83 of 4.46 GiB)

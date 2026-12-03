@@ -1,0 +1,5 @@
+ling-card-bench-v1 (6849296 bytes, sha256 90451fa679a085d0): .rodata 76384 5520ee9ea29ea925 | .eh_frame 38356 60505dff162a2e4f | .text 668056 2a8706f56fbe5efd | .data.rel.ro 5480 f4d42ac51ad6efcb | .data 35984 1c82833a570a25e9
+ling-card-bench-v2 (6926088 bytes, sha256 b00ee5ef88348061): .rodata 76432 add591d2c6341857 | .eh_frame 38620 b98a3717096ac99c | .text 671348 13463a39ee80d92a | .data.rel.ro 5480 57738c4ced6dac9f | .data 35984 9607257c260b147c
+ling-cpu-decode-v1 (6870456 bytes, sha256 a3a7bfd34bbec365): .rodata 76672 02b63e04bffb549f | .eh_frame 38404 f4a67c2f85ce24f4 | .text 670420 dec427a6003dcfeb | .data.rel.ro 5512 c59f29493fde7c2a | .data 35984 533e5d9136f61107
+ling-cpu-decode-v2 (6949216 bytes, sha256 f881c78dedbb40bb): .rodata 76896 02d16e625ea7ec0e | .eh_frame 38924 564a5ecd57ceb432 | .text 674404 3f5434ce7d74a8c1 | .data.rel.ro 5512 cebafb55d41384f3 | .data 35984 97d3d16777cae9f3
+ling-cpu-decode [v1 patch on c464c9128, same build path] (6870456 bytes, sha256 5dd2ef0e7b805c63): .rodata 76672 02b63e04bffb549f | .eh_frame 38404 f4a67c2f85ce24f4 | .text 670420 dec427a6003dcfeb | .data.rel.ro 5512 c59f29493fde7c2a | .data 35984 533e5d9136f61107

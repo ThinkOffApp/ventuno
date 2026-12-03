@@ -1,0 +1,107 @@
+Boot history of the board from /var/log/syslog.2.gz, syslog.1 (kernel lines). Read 2 Dec 2026, nothing changed.
+MIDR 0x410fd4b2 = Cortex-A78C, 0x412fd050 = Cortex-A55. Time stamps of boot lines come from the clock saved before the boot.
+
+== every boot: kernel version, and what CPU5 and CPU7 are
+2026-11-03T18:39:47.053432+00:00 ventunoq kernel: Linux version 6.8.0-1084-qcom
+2026-11-03T18:39:47.053868+00:00 ventunoq kernel: CPU5: Booted secondary processor 0x0000010100 [0x412fd050]
+2026-11-03T18:39:47.053884+00:00 ventunoq kernel: CPU7: Booted secondary processor 0x0000010300 [0x412fd050]
+2026-11-16T14:49:03.160135+00:00 ventunoq kernel: Linux version 6.8.0-1084-qcom
+2026-11-16T14:49:03.160750+00:00 ventunoq kernel: CPU5: Booted secondary processor 0x0000010100 [0x412fd050]
+2026-11-16T14:49:03.160766+00:00 ventunoq kernel: CPU7: Booted secondary processor 0x0000010300 [0x412fd050]
+2026-11-16T15:18:31.564801+00:00 ventunoq kernel: Linux version 6.8.0-1084-qcom
+2026-11-16T15:18:31.565431+00:00 ventunoq kernel: CPU5: Booted secondary processor 0x0000010100 [0x412fd050]
+2026-11-16T15:18:31.565463+00:00 ventunoq kernel: CPU7: Booted secondary processor 0x0000010300 [0x412fd050]
+2026-11-16T15:38:48.956753+00:00 ventunoq kernel: Linux version 6.8.0-1084-qcom
+2026-11-16T15:38:48.957181+00:00 ventunoq kernel: CPU5: Booted secondary processor 0x0000010100 [0x412fd050]
+2026-11-16T15:38:48.957198+00:00 ventunoq kernel: CPU7: Booted secondary processor 0x0000010300 [0x412fd050]
+2026-11-16T15:52:25.021061+00:00 ventunoq kernel: Linux version 6.8.0-1084-qcom
+2026-11-16T15:52:25.021416+00:00 ventunoq kernel: CPU5: Booted secondary processor 0x0000000200 [0x410fd4b2]
+2026-11-16T15:52:25.021426+00:00 ventunoq kernel: CPU7: Booted secondary processor 0x0000000100 [0x410fd4b2]
+2026-11-16T15:52:24.940984+00:00 ventunoq kernel: Linux version 6.8.0-1084-qcom
+2026-11-16T15:52:24.944413+00:00 ventunoq kernel: CPU5: Booted secondary processor 0x0000010100 [0x412fd050]
+2026-11-16T15:52:24.944575+00:00 ventunoq kernel: CPU7: Booted secondary processor 0x0000010300 [0x412fd050]
+2026-11-16T16:01:24.642695+00:00 ventunoq kernel: Linux version 6.8.0-1084-qcom
+2026-11-16T16:01:24.644624+00:00 ventunoq kernel: CPU5: Booted secondary processor 0x0000000200 [0x410fd4b2]
+2026-11-16T16:01:24.644669+00:00 ventunoq kernel: CPU7: Booted secondary processor 0x0000000100 [0x410fd4b2]
+2026-11-16T23:04:29.334513+00:00 ventunoq kernel: Linux version 6.8.0-1084-qcom
+2026-11-16T23:04:29.336906+00:00 ventunoq kernel: CPU5: Booted secondary processor 0x0000000200 [0x410fd4b2]
+2026-11-16T23:04:29.337086+00:00 ventunoq kernel: CPU7: Booted secondary processor 0x0000000100 [0x410fd4b2]
+2026-11-16T23:32:16.335808+00:00 ventunoq kernel: Linux version 6.8.0-1084-qcom
+2026-11-16T23:32:16.336303+00:00 ventunoq kernel: CPU5: Booted secondary processor 0x0000000200 [0x410fd4b2]
+2026-11-16T23:32:16.336313+00:00 ventunoq kernel: CPU7: Booted secondary processor 0x0000000100 [0x410fd4b2]
+2026-11-17T18:54:18.988941+00:00 ventunoq kernel: Linux version 6.8.0-1089-qcom
+2026-11-17T18:54:18.989435+00:00 ventunoq kernel: CPU5: Booted secondary processor 0x0000010100 [0x412fd050]
+2026-11-17T18:54:18.989477+00:00 ventunoq kernel: CPU7: Booted secondary processor 0x0000010300 [0x412fd050]
+2026-11-17T19:06:41.017559+00:00 ventunoq kernel: Linux version 6.8.0-1084-qcom
+2026-11-17T19:06:41.020322+00:00 ventunoq kernel: CPU5: Booted secondary processor 0x0000000200 [0x410fd4b2]
+2026-11-17T19:06:41.020369+00:00 ventunoq kernel: CPU7: Booted secondary processor 0x0000000100 [0x410fd4b2]
+2026-11-17T19:07:44.017384+00:00 ventunoq kernel: Linux version 6.8.0-1089-qcom
+2026-11-17T19:07:44.017765+00:00 ventunoq kernel: CPU5: Booted secondary processor 0x0000010100 [0x412fd050]
+2026-11-17T19:07:44.017780+00:00 ventunoq kernel: CPU7: Booted secondary processor 0x0000010300 [0x412fd050]
+2026-11-17T19:53:16.222931+00:00 ventunoq kernel: Linux version 6.8.0-1084-qcom
+2026-11-17T19:53:16.224569+00:00 ventunoq kernel: CPU5: Booted secondary processor 0x0000000200 [0x410fd4b2]
+2026-11-17T19:53:16.224581+00:00 ventunoq kernel: CPU7: Booted secondary processor 0x0000000100 [0x410fd4b2]
+2026-11-17T23:38:30.006715+00:00 ventunoq kernel: Linux version 6.8.0-1089-qcom
+2026-11-17T23:38:30.009711+00:00 ventunoq kernel: CPU5: Booted secondary processor 0x0000010100 [0x412fd050]
+2026-11-17T23:38:30.009761+00:00 ventunoq kernel: CPU7: Booted secondary processor 0x0000010300 [0x412fd050]
+2026-11-17T23:52:39.369779+00:00 ventunoq kernel: Linux version 6.8.0-1089-qcom
+2026-11-17T23:52:39.373174+00:00 ventunoq kernel: CPU5: Booted secondary processor 0x0000010100 [0x412fd050]
+2026-11-17T23:52:39.373187+00:00 ventunoq kernel: CPU7: Booted secondary processor 0x0000010300 [0x412fd050]
+2026-11-17T23:56:14.815950+00:00 ventunoq kernel: Linux version 6.8.0-1084-qcom
+2026-11-17T23:56:14.816604+00:00 ventunoq kernel: CPU5: Booted secondary processor 0x0000000200 [0x410fd4b2]
+2026-11-17T23:56:14.816614+00:00 ventunoq kernel: CPU7: Booted secondary processor 0x0000000100 [0x410fd4b2]
+2026-11-18T12:41:28.991377+00:00 ventunoq kernel: Linux version 6.8.0-1089-qcom
+2026-11-18T12:41:28.993758+00:00 ventunoq kernel: CPU5: Booted secondary processor 0x0000010100 [0x412fd050]
+2026-11-18T12:41:28.993846+00:00 ventunoq kernel: CPU7: Booted secondary processor 0x0000010300 [0x412fd050]
+2026-11-18T17:40:22.601942+00:00 ventunoq kernel: Linux version 6.8.0-1089-qcom
+2026-11-18T17:40:22.602620+00:00 ventunoq kernel: CPU5: Booted secondary processor 0x0000010100 [0x412fd050]
+2026-11-18T17:40:22.602682+00:00 ventunoq kernel: CPU7: Booted secondary processor 0x0000010300 [0x412fd050]
+2026-11-18T18:02:50.986117+00:00 ventunoq kernel: Linux version 6.8.0-1084-qcom
+2026-11-18T18:02:50.987194+00:00 ventunoq kernel: CPU5: Booted secondary processor 0x0000000200 [0x410fd4b2]
+2026-11-18T18:02:50.987965+00:00 ventunoq kernel: CPU7: Booted secondary processor 0x0000000100 [0x410fd4b2]
+2026-11-27T22:03:40.931912+00:00 ventunoq kernel: Linux version 6.8.0-1089-qcom
+2026-11-27T22:03:40.933631+00:00 ventunoq kernel: CPU5: Booted secondary processor 0x0000010100 [0x412fd050]
+2026-11-27T22:03:40.933728+00:00 ventunoq kernel: CPU7: Booted secondary processor 0x0000010300 [0x412fd050]
+2026-11-28T12:59:02.747753+00:00 ventunoq kernel: Linux version 6.8.0-1089-qcom
+2026-11-28T12:59:02.748085+00:00 ventunoq kernel: CPU5: Booted secondary processor 0x0000010100 [0x412fd050]
+2026-11-28T12:59:02.748096+00:00 ventunoq kernel: CPU7: Booted secondary processor 0x0000010300 [0x412fd050]
+
+== full core list of the boot that ran from 18 Nov 18:02 to 27 Nov 22:03 (so on 21 Nov)
+2026-11-18T18:02:50.986103+00:00 ventunoq kernel: Booting Linux on physical CPU 0x0000000000 [0x410fd4b2]
+2026-11-18T18:02:50.986117+00:00 ventunoq kernel: Linux version 6.8.0-1084-qcom
+2026-11-18T18:02:50.986122+00:00 ventunoq kernel: Machine model: Qualcomm Technologies, Inc. Monaco Monza addons
+2026-11-18T18:02:50.986668+00:00 ventunoq kernel: Detected PIPT I-cache on CPU0
+2026-11-18T18:02:50.986687+00:00 ventunoq kernel: Kernel command line: BOOT_IMAGE=/boot/vmlinuz-6.8.0-1084-qcom root=UUID=e5defb48-4df4-40fc-8f97-7d635b46fcb8 ro console=ttyMSM0,115200n8 pcie_pme=nomsi earlycon video=LVDS-1:d
+2026-11-18T18:02:50.987075+00:00 ventunoq kernel: Detected VIPT I-cache on CPU1
+2026-11-18T18:02:50.987095+00:00 ventunoq kernel: CPU1: Booted secondary processor 0x0000010200 [0x412fd050]
+2026-11-18T18:02:50.987097+00:00 ventunoq kernel: Detected VIPT I-cache on CPU2
+2026-11-18T18:02:50.987113+00:00 ventunoq kernel: CPU2: Booted secondary processor 0x0000010100 [0x412fd050]
+2026-11-18T18:02:50.987114+00:00 ventunoq kernel: Detected PIPT I-cache on CPU3
+2026-11-18T18:02:50.987117+00:00 ventunoq kernel: CPU3: Booted secondary processor 0x0000000300 [0x410fd4b2]
+2026-11-18T18:02:50.987140+00:00 ventunoq kernel: Detected VIPT I-cache on CPU4
+2026-11-18T18:02:50.987180+00:00 ventunoq kernel: CPU4: Booted secondary processor 0x0000010000 [0x412fd050]
+2026-11-18T18:02:50.987182+00:00 ventunoq kernel: Detected PIPT I-cache on CPU5
+2026-11-18T18:02:50.987194+00:00 ventunoq kernel: CPU5: Booted secondary processor 0x0000000200 [0x410fd4b2]
+2026-11-18T18:02:50.987195+00:00 ventunoq kernel: Detected VIPT I-cache on CPU6
+2026-11-18T18:02:50.987208+00:00 ventunoq kernel: CPU6: Booted secondary processor 0x0000010300 [0x412fd050]
+2026-11-18T18:02:50.987209+00:00 ventunoq kernel: Detected PIPT I-cache on CPU7
+2026-11-18T18:02:50.987965+00:00 ventunoq kernel: CPU7: Booted secondary processor 0x0000000100 [0x410fd4b2]
+
+== full core list of the current boot (2 Dec 2026)
+Oct 12 07:36:18 ventunoq kernel: Booting Linux on physical CPU 0x0000000000 [0x410fd4b2]
+Oct 12 07:36:18 ventunoq kernel: Linux version 6.8.0-1089-qcom
+Oct 12 07:36:18 ventunoq kernel: Machine model: Qualcomm Technologies, Inc. Monaco Monza addons
+Oct 12 07:36:18 ventunoq kernel: Kernel command line: BOOT_IMAGE=/boot/vmlinuz-6.8.0-1089-qcom root=UUID=e5defb48-4df4-40fc-8f97-7d635b46fcb8 ro console=ttyMSM0,115200n8 pcie_pme=nomsi earlycon video=LVDS-1:d
+Oct 12 07:36:18 ventunoq kernel: CPU1: Booted secondary processor 0x0000000100 [0x410fd4b2]
+Oct 12 07:36:18 ventunoq kernel: CPU2: Booted secondary processor 0x0000000200 [0x410fd4b2]
+Oct 12 07:36:18 ventunoq kernel: CPU3: Booted secondary processor 0x0000000300 [0x410fd4b2]
+Oct 12 07:36:18 ventunoq kernel: CPU4: Booted secondary processor 0x0000010000 [0x412fd050]
+Oct 12 07:36:18 ventunoq kernel: CPU5: Booted secondary processor 0x0000010100 [0x412fd050]
+Oct 12 07:36:18 ventunoq kernel: CPU6: Booted secondary processor 0x0000010200 [0x412fd050]
+Oct 12 07:36:18 ventunoq kernel: CPU7: Booted secondary processor 0x0000010300 [0x412fd050]
+
+== no boot between them besides 27 Nov 22:03: boot lines in syslog.1 (22 Nov to 2 Dec)
+2
+== current
+6.8.0-1089-qcom #94-Ubuntu SMP PREEMPT_DYNAMIC Wed Sep 23 22:19:40 UTC 2026
+BOOT_IMAGE=/boot/vmlinuz-6.8.0-1089-qcom root=UUID=e5defb48-4df4-40fc-8f97-7d635b46fcb8 ro console=ttyMSM0,115200n8 pcie_pme=nomsi earlycon video=LVDS-1:d

@@ -38,8 +38,12 @@ for reviewing our work on it.
   a second (four threads, a 37-token prompt, 32 tokens). The fast mode uses 8-bit integer dot products, is not
   bit-exact and can change output tokens, so TensorFold does not take it; we keep it outside TensorFold, and the speed
   above is not a TensorFold figure. It is published here as a one-patch recipe on TensorFold, with its receipts:
-  [`recipes/ling-fast-mode/`](recipes/ling-fast-mode/). Its v2 (faster start-up, same output as v1) has not been
-  timed on the whole model on this board yet; the 38.4 / 21.2 figures are v1's.
+  [`recipes/ling-fast-mode/`](recipes/ling-fast-mode/). Its v2 gives the same output as v1 and starts in 0.08
+  seconds instead of 7.5 (files already in memory, 2 December 2026). On the whole model that day, on the four
+  fast cores, v2 read a 512-token prompt at 43.5 tokens a second against 41.9 for v1, and decoded at 23.5
+  against 23.4, so there is no decode gain to claim. The 38.4 / 21.2 figures above are v1's from 21 November;
+  the same v1 binary measured 41.5 / 23.2 on 2 December with the board's other services stopped, so the
+  difference between the two days is the conditions, not v2.
 - **Hexagon prompt prefill, an experiment.** A second recipe,
   [`recipes/ling-hexagon-prefill/`](recipes/ling-hexagon-prefill/), runs the dense part of prompt reading on the
   Hexagon NPU through ggml-hexagon. On a 512-token prompt it read 62.9 tokens a second against 43.6 for the CPU

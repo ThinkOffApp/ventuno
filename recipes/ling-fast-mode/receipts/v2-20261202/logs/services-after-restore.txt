@@ -1,0 +1,12 @@
+== services after restore 2026-12-02T18:54:10Z
+MainPID=12824 NRestarts=0 Id=ling-server.service ActiveState=active SubState=running UnitFileState=enabled 
+MainPID=12893 NRestarts=0 Id=ling-tensorfold-q4-cache.service ActiveState=active SubState=running UnitFileState=enabled 
+MainPID=12911 NRestarts=0 Id=notes-proxy.service ActiveState=active SubState=running UnitFileState=enabled 
+  12824 Wed Dec  2 18:53:48 2026 9075220 BOARD_HOME/llama-npu-7fe450e/bin/llama-server -m /mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf --host 127.0.0.1 --port 8089 -t 4 -c 4096 --no-webui --device none
+  12893 Wed Dec  2 18:54:06 2026 166532 BOARD_HOME/tensorfold-ling-8x4-serve serve /mnt/nvme/models/Ling-3.0-tiny-fp8-2eaebc69 --host 127.0.0.1 --port 8097 --name ling --context 512 --parallel 1 --max-inflight 1 --max-tokens 60 --temperature 0 --no-thinking --no-drafts --no-update-check
+  12911 Wed Dec  2 18:54:07 2026 145420 BOARD_HOME/notes-proxy/venv/bin/python -m notes_proxy --upstream http://127.0.0.1:8089 --host 127.0.0.1 --port 8090 --owner OWNER --store BOARD_HOME/notes/ling.jsonl --tokenizer BOARD_HOME/notes-proxy/tokenizer.json --cap 256
+llama-server /health: {"status":"ok"} http=200
+llama-server /v1/models: {"models":[{"name":"/mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf","model":"/mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf","modified_at":"","size":"","digest":"","type":"model","description":"","tags":[""],"capabilities":["completion"],"parameters":"","details":{"parent_model":"","format":"gguf","family":"","families":[""],"parameter_size":"","quantization_level":""}}],"object":"list","data":[{"id":"/mn
+llama-server 4-token completion: {"index":0,"content":" 201","tokens":[],"id_slot":3,"stop":true,"model":"/mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf","tokens_predicted":4,"tokens_evaluated":1,"generation_settings":{"seed":4294967295,"temperature":0.0,"dynatemp_range":0.0,"dynatemp_exponent":1.0,"top_k":20,"top_p":0.949999988079071,"min_p":0.05000000074505806,"top_n_sigma":-1.0,"xtc_probability":0.0,"xtc_threshold":0.1000000014901
+tensorfold serve /health: {"status": "ok", "model": "ling", "model_ids": ["ling"], "max_batch_size": 1, "warming": false, "memory": {}, "live": {"connections": 0, "waiting": 0, "decode_tokens_per_second": 0.0, "prefill_tokens_per_second": 0.0}, "version": "1.2.9", "backend": "cpu"} http=200
+notes-proxy port 8090: 1 listener(s)

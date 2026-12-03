@@ -1,0 +1,44 @@
+Build of the four binaries measured on 2 Dec 2026 (MacBook, Zig 0.17.0 at ~/zig/zig-aarch64-macos-0.17.0/zig, cross-compiled)
+=====================================================================================================================
+
+The binaries left on the Mac from 27 Nov (~/work/ling-speed-tools/bin/*-a64) were NOT used: they carry no record of
+their source tree, and `file` reports them statically linked, which the README build command (-Dtarget=aarch64-linux-gnu)
+does not produce. Both builds were made again from clean source exports.
+
+Source trees (no git worktree, no commit: `git archive` of the base, then `git apply` of the recipe patch)
+
+  B=~/work/ling-v2-wholemodel-20261202
+  git -C ~/work/TensorFold archive ac4cb4f538f2d2f194c3872ca5594770fd793cf2 | tar -x -C $B/src-v1     # v1 base (v1 recipe BASE_COMMIT)
+  git -C ~/work/TensorFold archive c464c9128b857ccc02f072c3a75c16bae2f54f4f | tar -x -C $B/src-v2     # v2 base (v2 recipe BASE_COMMIT)
+  cd $B/src-v1 && GIT_CEILING_DIRECTORIES=$B git apply ~/work/recipes/ling-fast-mode/patches/0001-ling-cpu-add-opt-in-fast-sdot-mode.patch
+  cd $B/src-v2 && GIT_CEILING_DIRECTORIES=$B git apply ~/work/recipes/ling-fast-mode-v2/patches/0001-ling-cpu-add-opt-in-fast-sdot-mode.patch
+
+  patch SHA-256, v1: 7b3732bd3fa6cf40bf1894a682969f1419bdccab89e51dd4dc2177adc77a840f
+  patch SHA-256, v2: 6d3419ae1ebf5e0385f6fc2ada7015299002b209c73e15e3dea096c91a2555a1
+
+Checks on the source trees
+  - Each patch file is byte-identical to `git format-patch -1 --stdout` of a commit in ~/work/TensorFold:
+    v1 = c05005d98575dc0661cafb2fac1187324928e26d (parent ac4cb4f53), v2 = 2a8fdd7eae4871c892ca230df9c41359d624c731 (parent c464c9128).
+  - `diff -r` of src-v1 against `git archive c05005d98` and of src-v2 against `git archive 2a8fdd7ea`: no difference.
+  - .zig-version in both trees: 0.17.0.
+
+Decode binary, exactly the README command (run in each tree, before anything else was added to it)
+  zig build tf-ling-cpu-decode -Dtarget=aarch64-linux-gnu -Dcpu=baseline+dotprod+sha2 -j8
+  -> zig-out/bin/ling-cpu-decode, copied to $B/bin/ling-cpu-decode-v1 and $B/bin/ling-cpu-decode-v2
+  (-j8 only limits build jobs on the Mac.)
+
+Card bench (the measuring program), same method as ~/work/ling-speed-tools/mkbench.sh of 27 Nov
+  cp ~/work/recipes/ling-fast-mode-v2/receipts/v2-20261127/ling_card_bench.zig zig/tests/ling_local_bench.zig
+      (SHA-256 a8b72f59432c74df2ae44afb661eb5c83d13d6d622975a5a9dd751894136bb9a, unchanged)
+  add one executable to zig/build/ling_host.zig: see harness-build-hook.diff (same ReleaseSafe `release_cpu` module as ling-cpu-decode)
+  zig build tf-ling-local-bench -Dtarget=aarch64-linux-gnu -Dcpu=baseline+dotprod+sha2 -j8
+  -> zig-out/bin/ling-local-bench, copied to $B/bin/ling-card-bench-v1 and $B/bin/ling-card-bench-v2
+  No file under zig/src was touched in either tree.
+
+Does the base commit matter for v1?
+  The v1 patch on the v2 base (commit 02899d4d8, "v1 on c464c9128") was built once more at the same path as src-v1.
+  Its .text, .rodata, .data, .data.rel.ro and .eh_frame are byte-identical to the v1 build on ac4cb4f53 (elf-sections.txt);
+  the files differ only outside the loaded sections (debug information). So "v1 on ac4cb4f53" and "v1 on c464c9128" run the same code.
+
+SHA-256 of the binaries: ../binaries.sha256 (the same hashes were read back on the board: logs/preflight.log)
+Kept on the Mac: ~/work/ling-v2-wholemodel-20261202/bin/ ; on the board: BOARD_HOME/ling-v2-wholemodel-20261202/bin/

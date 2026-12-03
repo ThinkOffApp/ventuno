@@ -1,0 +1,19 @@
+p5 len=5 base threads=1 steps=32 agg=94ef43e2a6e9b2be decode=7.69 tok/s EQUAL
+p5 len=5 base threads=8 steps=32 agg=94ef43e2a6e9b2be decode=0.48 tok/s EQUAL
+p5 len=5 cand threads=1 steps=32 agg=94ef43e2a6e9b2be decode=6.18 tok/s EQUAL
+p5 len=5 cand threads=2 steps=32 agg=94ef43e2a6e9b2be decode=13.32 tok/s EQUAL
+p5 len=5 cand threads=4 steps=32 agg=94ef43e2a6e9b2be decode=11.74 tok/s EQUAL
+p5 len=5 cand threads=8 steps=32 agg=94ef43e2a6e9b2be decode=0.44 tok/s EQUAL
+p37 len=37 base threads=1 steps=32 agg=b686a04b4f2bb89c decode=7.03 tok/s EQUAL
+p37 len=37 base threads=8 steps=32 agg=b686a04b4f2bb89c decode=0.46 tok/s EQUAL
+p37 len=37 cand threads=1 steps=32 agg=b686a04b4f2bb89c decode=6.54 tok/s EQUAL
+p37 len=37 cand threads=2 steps=32 agg=b686a04b4f2bb89c decode=13.54 tok/s EQUAL
+p37 len=37 cand threads=4 steps=32 agg=b686a04b4f2bb89c decode=12.19 tok/s EQUAL
+p37 len=37 cand threads=8 steps=32 agg=b686a04b4f2bb89c decode=0.48 tok/s EQUAL
+p130 len=130 base threads=1 steps=32 agg=06803e1842aca595 decode=7.63 tok/s EQUAL
+p130 len=130 base threads=8 steps=32 agg=06803e1842aca595 decode=0.47 tok/s EQUAL
+p130 len=130 cand threads=1 steps=32 agg=06803e1842aca595 decode=6.80 tok/s EQUAL
+p130 len=130 cand threads=2 steps=32 agg=06803e1842aca595 decode=13.37 tok/s EQUAL
+p130 len=130 cand threads=4 steps=32 agg=06803e1842aca595 decode=12.01 tok/s EQUAL
+p130 len=130 cand threads=8 steps=32 agg=06803e1842aca595 decode=0.46 tok/s EQUAL
+ALL STEP HASHES EQUAL

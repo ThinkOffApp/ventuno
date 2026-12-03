@@ -1,0 +1,344 @@
+{
+  "base": "3be105228a8925e19f56e04c35220a9693dd6382",
+  "candidate": "uncommitted own shared-block-unpack; source hashes supplied separately",
+  "records": [
+    {
+      "label": "profile-base",
+      "binary_sha256": "a4d3daa3ebbc2199313e96a31c018f48d42f5cedf17489414012ed9c5908ad47",
+      "command": [
+        "taskset",
+        "-c",
+        "0,3,5,7",
+        "BOARD_HOME/ling-r5-profile-base",
+        "/mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf",
+        "prefill"
+      ],
+      "returncode": 0,
+      "process_s": 72.17510144697735,
+      "times": [
+        {
+          "phase": "pp512",
+          "repeat": 0,
+          "external_ns": 16865873836,
+          "external_tps": 30.357158186914827,
+          "internal": [
+            "ns=16867103365",
+            "tps=30.354945"
+          ]
+        },
+        {
+          "phase": "tg128",
+          "repeat": 0,
+          "external_ns": 5952001060,
+          "external_tps": 21.50537251416417,
+          "internal": [
+            "ns=5951646113",
+            "tps=21.506655"
+          ]
+        }
+      ],
+      "major_faults": 954,
+      "inblock": 17877336,
+      "rss_kib": 4887796,
+      "min_available_kib": 8607680,
+      "low_guard": [],
+      "profile": [
+        "PROFILE pp512 { 5082135517, 930069525, 0, 11202263 }",
+        "PROFILE tg128 { 0, 0, 1471179710, 1489828307 }"
+      ]
+    },
+    {
+      "label": "profile-new",
+      "binary_sha256": "af3b1a154314961e3d9afae4cef9402493bdf973e96d5cf63da506916c7b0afb",
+      "command": [
+        "taskset",
+        "-c",
+        "0,3,5,7",
+        "BOARD_HOME/ling-r5-profile-new",
+        "/mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf",
+        "prefill"
+      ],
+      "returncode": 0,
+      "process_s": 72.55322679699748,
+      "times": [
+        {
+          "phase": "pp512",
+          "repeat": 0,
+          "external_ns": 14060551215,
+          "external_tps": 36.413935141731216,
+          "internal": [
+            "ns=14059578040",
+            "tps=36.416456"
+          ]
+        },
+        {
+          "phase": "tg128",
+          "repeat": 0,
+          "external_ns": 6426356386,
+          "external_tps": 19.91797409164105,
+          "internal": [
+            "ns=6426371595",
+            "tps=19.917927"
+          ]
+        }
+      ],
+      "major_faults": 860,
+      "inblock": 18395744,
+      "rss_kib": 4898384,
+      "min_available_kib": 8621544,
+      "low_guard": [],
+      "profile": [
+        "PROFILE pp512 { 3694825000, 545505224, 0, 9750704 }",
+        "PROFILE tg128 { 0, 0, 1587796026, 1512716991 }"
+      ]
+    },
+    {
+      "label": "trace-base",
+      "binary_sha256": "eefbf6d2809c99d2d82cb38cd37b616e8b85bf53d6bd0d8c4ce3c384a613eb7a",
+      "command": [
+        "taskset",
+        "-c",
+        "0,3,5,7",
+        "BOARD_HOME/ling-r4-final-card-bench",
+        "/mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf",
+        "trace-prefill"
+      ],
+      "returncode": 0,
+      "process_s": 41.33087921800325,
+      "times": [
+        {
+          "phase": "pp512",
+          "repeat": 0,
+          "external_ns": 18604051998,
+          "external_tps": 27.52088631310221,
+          "internal": [
+            "ns=18604020227",
+            "tps=27.520933"
+          ]
+        },
+        {
+          "phase": "tg128",
+          "repeat": 0,
+          "external_ns": 9694802099,
+          "external_tps": 13.202951302451336,
+          "internal": [
+            "ns=9694647100",
+            "tps=13.203162"
+          ]
+        }
+      ],
+      "major_faults": 346,
+      "inblock": 1980432,
+      "rss_kib": 4900336,
+      "min_available_kib": 8614456,
+      "low_guard": [],
+      "profile": []
+    },
+    {
+      "label": "trace-new",
+      "binary_sha256": "60d4d43d81cff27c58fcc0b59e17b36f980c6278fb483f6338eb016c7df57d1e",
+      "command": [
+        "taskset",
+        "-c",
+        "0,3,5,7",
+        "BOARD_HOME/ling-r5-card-bench",
+        "/mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf",
+        "trace-prefill"
+      ],
+      "returncode": 0,
+      "process_s": 37.97315795699251,
+      "times": [
+        {
+          "phase": "pp512",
+          "repeat": 0,
+          "external_ns": 16529466887,
+          "external_tps": 30.974985672567264,
+          "internal": [
+            "ns=16530061781",
+            "tps=30.973871"
+          ]
+        },
+        {
+          "phase": "tg128",
+          "repeat": 0,
+          "external_ns": 9291100401,
+          "external_tps": 13.776624347555579,
+          "internal": [
+            "ns=9291347224",
+            "tps=13.776258"
+          ]
+        }
+      ],
+      "major_faults": 64,
+      "inblock": 1722360,
+      "rss_kib": 4900488,
+      "min_available_kib": 8604488,
+      "low_guard": [],
+      "profile": []
+    },
+    {
+      "label": "card-new",
+      "binary_sha256": "60d4d43d81cff27c58fcc0b59e17b36f980c6278fb483f6338eb016c7df57d1e",
+      "command": [
+        "taskset",
+        "-c",
+        "0,3,5,7",
+        "BOARD_HOME/ling-r5-card-bench",
+        "/mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf",
+        "prefill"
+      ],
+      "returncode": 0,
+      "process_s": 96.8501776260091,
+      "times": [
+        {
+          "phase": "pp512",
+          "repeat": 0,
+          "external_ns": 13433364914,
+          "external_tps": 38.11405431757483,
+          "internal": [
+            "ns=13432999186",
+            "tps=38.115092"
+          ]
+        },
+        {
+          "phase": "pp512",
+          "repeat": 1,
+          "external_ns": 13388551165,
+          "external_tps": 38.24162851455182,
+          "internal": [
+            "ns=13388076062",
+            "tps=38.242986"
+          ]
+        },
+        {
+          "phase": "pp512",
+          "repeat": 2,
+          "external_ns": 13143037462,
+          "external_tps": 38.955987265525756,
+          "internal": [
+            "ns=13141909132",
+            "tps=38.959332"
+          ]
+        },
+        {
+          "phase": "pp512",
+          "repeat": 3,
+          "external_ns": 13435566655,
+          "external_tps": 38.10780841234269,
+          "internal": [
+            "ns=13434622959",
+            "tps=38.110485"
+          ]
+        },
+        {
+          "phase": "tg128",
+          "repeat": 0,
+          "external_ns": 6092744063,
+          "external_tps": 21.00859623782953,
+          "internal": [
+            "ns=6092695730",
+            "tps=21.008763"
+          ]
+        },
+        {
+          "phase": "tg128",
+          "repeat": 1,
+          "external_ns": 5995011290,
+          "external_tps": 21.351085729147975,
+          "internal": [
+            "ns=5994914988",
+            "tps=21.351429"
+          ]
+        },
+        {
+          "phase": "tg128",
+          "repeat": 2,
+          "external_ns": 5929548487,
+          "external_tps": 21.586803831797386,
+          "internal": [
+            "ns=5929582966",
+            "tps=21.586678"
+          ]
+        },
+        {
+          "phase": "tg128",
+          "repeat": 3,
+          "external_ns": 6160882530,
+          "external_tps": 20.77624421123316,
+          "internal": [
+            "ns=6161119612",
+            "tps=20.775445"
+          ]
+        }
+      ],
+      "major_faults": 553,
+      "inblock": 4534992,
+      "rss_kib": 4897540,
+      "min_available_kib": 8605124,
+      "low_guard": [],
+      "profile": []
+    },
+    {
+      "label": "decode-new",
+      "binary_sha256": "cea5719bb482929b03156e28470c2fcb1097f51ac2e8c56253d42734695e35cd",
+      "command": [
+        "taskset",
+        "-c",
+        "0,3,5,7",
+        "BOARD_HOME/ling-r5-candidate-decode",
+        "--fast",
+        "/mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf",
+        "157151,90827,157152,14136,5381,6350,928,156895,157151,39,116171,157152,102141,1099,11028,7912,11,3212,527,3212,11,296,482,3390,810,8025,4614,13,156895,157151,8469,7342,5468,157152,198,156903,156904",
+        "32",
+        "4"
+      ],
+      "returncode": 0,
+      "process_s": 18.629669702990213,
+      "times": [],
+      "major_faults": 641,
+      "inblock": 3075080,
+      "rss_kib": 4829528,
+      "min_available_kib": 8655580,
+      "low_guard": [],
+      "profile": []
+    }
+  ],
+  "complete": true,
+  "restored": true,
+  "trace_records": 192,
+  "full_logit_state_parity": true,
+  "generated_ids": [
+    56890,
+    7912,
+    1352,
+    259,
+    6559,
+    23323,
+    1829,
+    14547,
+    268,
+    2599,
+    10448,
+    11,
+    14348,
+    1352,
+    81910,
+    301,
+    48216,
+    13,
+    5177,
+    341,
+    259,
+    10313,
+    16219,
+    300,
+    1099,
+    11028,
+    7912,
+    25,
+    198,
+    198,
+    16,
+    13
+  ]
+}

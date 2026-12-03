@@ -1,0 +1,43 @@
+== read-only check 2026-12-02T19:22:54Z
+MainPID=19162 NRestarts=0 Id=ling-server.service ActiveState=active SubState=running ActiveEnterTimestamp=Wed 2026-12-02 19:16:10 UTC 
+MainPID=19211 NRestarts=0 Id=ling-tensorfold-q4-cache.service ActiveState=active SubState=running ActiveEnterTimestamp=Wed 2026-12-02 19:16:18 UTC 
+MainPID=19226 NRestarts=0 Id=notes-proxy.service ActiveState=active SubState=running ActiveEnterTimestamp=Wed 2026-12-02 19:16:18 UTC 
+llama-server /health: {"status":"ok"} http=200
+tensorfold serve /health: {"status": "ok", "model": "ling", "model_ids": ["ling"], "max_batch_size": 1, "w
+listeners 8089/8090/8097: 3
+-- ExecStart lines (how the services are started)
+ling-server.service: ExecStart=BOARD_HOME/llama-npu-7fe450e/bin/llama-server -m /mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf --host 127.0.0.1 --port 8089 -t 4 -c 4096 --no-webui --device none
+ling-tensorfold-q4-cache.service: ExecStart=/usr/bin/taskset -c 0,3,5,7 /usr/bin/nice -n 10 BOARD_HOME/tensorfold-ling-q4-cache-serve serve /mnt/nvme/models/Ling-3.0-tiny-fp8-2eaebc69 --host 127.0.0.1 --port 8097 --name ling --context 512 --parallel 1 --max-inflight 1 --max-tokens 60 --temperature 0 --no-thinking --no-drafts --no-update-check
+ExecStart=
+ExecStart=/usr/bin/taskset -c 0,3,5 /usr/bin/nice -n 10 BOARD_HOME/tensorfold-ling-attention-serve serve /mnt/nvme/models/Ling-3.0-tiny-fp8-2eaebc69 --host 127.0.0.1 --port 8097 --name ling --context 512 --parallel 1 --max-inflight 1 --max-tokens 60 --temperature 0 --no-thinking --no-drafts --no-update-check
+ExecStart=
+ExecStart=/usr/bin/taskset -c 0,3,5 /usr/bin/nice -n 10 BOARD_HOME/tensorfold-ling-8x4-serve serve /mnt/nvme/models/Ling-3.0-tiny-fp8-2eaebc69 --host 127.0.0.1 --port 8097 --name ling --context 512 --parallel 1 --max-inflight 1 --max-tokens 60 --temperature 0 --no-thinking --no-drafts --no-update-check
+notes-proxy.service: ExecStart=BOARD_HOME/notes-proxy/venv/bin/python -m notes_proxy --upstream http://127.0.0.1:8089 --host 127.0.0.1 --port 8090 --owner OWNER --store BOARD_HOME/notes/ling.jsonl --tokenizer BOARD_HOME/notes-proxy/tokenizer.json --cap 256
+-- timers or processes of this run left
+0
+1
+-- run folder
+34M	BOARD_HOME/ling-v2-wholemodel-20261202
+BOARD_HOME/ling-v2-wholemodel-20261202:
+bin
+cardsum.py
+hashcheck.py
+lib.sh
+logs
+pcstat.py
+preflight.sh
+run.sh
+run2.sh
+sampler.py
+
+BOARD_HOME/ling-v2-wholemodel-20261202/bin:
+ling-card-bench-21nov-r5
+ling-card-bench-v1
+ling-card-bench-v2
+ling-cpu-decode-v1
+ling-cpu-decode-v2
+ls: cannot access '/mnt/nvme/ling-v2-wholemodel-20261202': No such file or directory
+ 19:22:55 up  1:30,  2 users,  load average: 0.09, 0.85, 1.77
+Mem:           15284        6091        4735          71        4760        9193
+-- processes of this run (pattern written so that the checking shell does not match itself): 0
+(the count of 1 printed above by pgrep -fc was the checking shell itself, whose command line contains the pattern)

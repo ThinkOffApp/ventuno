@@ -1,0 +1,160 @@
+--- v2-fast-asleft-1 2026-12-02T18:47:14Z
+Ling-3.0-tiny-Q4_K_M.gguf: 1177709/1177709 pages in page cache = 100.0% (4.49 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1058735/1170202 pages in page cache = 90.5% (4.04 of 4.46 GiB)
+v2-fast-asleft-1 rc=0 wall_s=.154246243 OPEN mode=fast threads=4 seconds=0.114
+--- v2-fast-asleft-2 2026-12-02T18:47:15Z
+Ling-3.0-tiny-Q4_K_M.gguf: 1177709/1177709 pages in page cache = 100.0% (4.49 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1058735/1170202 pages in page cache = 90.5% (4.04 of 4.46 GiB)
+v2-fast-asleft-2 rc=0 wall_s=.157988124 OPEN mode=fast threads=4 seconds=0.119
+--- v2-fast-asleft-3 2026-12-02T18:47:15Z
+Ling-3.0-tiny-Q4_K_M.gguf: 1177709/1177709 pages in page cache = 100.0% (4.49 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1058735/1170202 pages in page cache = 90.5% (4.04 of 4.46 GiB)
+v2-fast-asleft-3 rc=0 wall_s=.115019481 OPEN mode=fast threads=4 seconds=0.078
+--- v2-verify-1 2026-12-02T18:47:16Z
+Ling-3.0-tiny-Q4_K_M.gguf: 1177709/1177709 pages in page cache = 100.0% (4.49 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1058735/1170202 pages in page cache = 90.5% (4.04 of 4.46 GiB)
+v2-verify-1 rc=0 wall_s=10.062701053 OPEN mode=fast threads=4 seconds=9.917
+--- v2-verify-2 2026-12-02T18:47:27Z
+Ling-3.0-tiny-Q4_K_M.gguf: 1177709/1177709 pages in page cache = 100.0% (4.49 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+v2-verify-2 rc=0 wall_s=7.627144340 OPEN mode=fast threads=4 seconds=7.462
+--- v2-verify-3 2026-12-02T18:47:35Z
+Ling-3.0-tiny-Q4_K_M.gguf: 1177709/1177709 pages in page cache = 100.0% (4.49 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+v2-verify-3 rc=0 wall_s=7.805269097 OPEN mode=fast threads=4 seconds=7.658
+--- v2-fast-warm-1 2026-12-02T18:47:43Z
+Ling-3.0-tiny-Q4_K_M.gguf: 1177709/1177709 pages in page cache = 100.0% (4.49 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+v2-fast-warm-1 rc=0 wall_s=.116944698 OPEN mode=fast threads=4 seconds=0.080
+--- v2-fast-warm-2 2026-12-02T18:47:44Z
+Ling-3.0-tiny-Q4_K_M.gguf: 1177709/1177709 pages in page cache = 100.0% (4.49 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+v2-fast-warm-2 rc=0 wall_s=.108677821 OPEN mode=fast threads=4 seconds=0.076
+--- v2-fast-warm-3 2026-12-02T18:47:44Z
+Ling-3.0-tiny-Q4_K_M.gguf: 1177709/1177709 pages in page cache = 100.0% (4.49 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+v2-fast-warm-3 rc=0 wall_s=.109762390 OPEN mode=fast threads=4 seconds=0.079
+--- v2-fast-warm-4 2026-12-02T18:47:45Z
+Ling-3.0-tiny-Q4_K_M.gguf: 1177709/1177709 pages in page cache = 100.0% (4.49 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+v2-fast-warm-4 rc=0 wall_s=.150283138 OPEN mode=fast threads=4 seconds=0.112
+--- v2-fast-warm-5 2026-12-02T18:47:46Z
+Ling-3.0-tiny-Q4_K_M.gguf: 1177709/1177709 pages in page cache = 100.0% (4.49 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+v2-fast-warm-5 rc=0 wall_s=.120306894 OPEN mode=fast threads=4 seconds=0.089
+--- v1-fast-1 2026-12-02T18:47:46Z
+Ling-3.0-tiny-Q4_K_M.gguf: 1177709/1177709 pages in page cache = 100.0% (4.49 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+v1-fast-1 rc=0 wall_s=7.598111815 OPEN mode=fast threads=4 seconds=7.455
+--- v1-fast-2 2026-12-02T18:47:54Z
+Ling-3.0-tiny-Q4_K_M.gguf: 1177709/1177709 pages in page cache = 100.0% (4.49 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+v1-fast-2 rc=0 wall_s=8.399184934 OPEN mode=fast threads=4 seconds=8.255
+--- v1-fast-3 2026-12-02T18:48:03Z
+Ling-3.0-tiny-Q4_K_M.gguf: 1177709/1177709 pages in page cache = 100.0% (4.49 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+v1-fast-3 rc=0 wall_s=7.652256788 OPEN mode=fast threads=4 seconds=7.519
+--- evict 2026-12-02T18:48:11Z
+Ling-3.0-tiny-Q4_K_M.gguf: 0/1177709 pages in page cache = 0.0% (0.00 of 4.49 GiB) after evict request
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 0/1170202 pages in page cache = 0.0% (0.00 of 4.46 GiB) after evict request
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 0/1170202 pages in page cache = 0.0% (0.00 of 4.46 GiB) after evict request
+--- v2-fast-cold-1-with-2-repeats 2026-12-02T18:48:14Z
+Ling-3.0-tiny-Q4_K_M.gguf: 0/1177709 pages in page cache = 0.0% (0.00 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 0/1170202 pages in page cache = 0.0% (0.00 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 0/1170202 pages in page cache = 0.0% (0.00 of 4.46 GiB)
+v2-fast-cold-1-with-2-repeats rc=0 wall_s=78.682363937 OPEN mode=fast threads=4 seconds=0.707
+--- evict 2026-12-02T18:49:33Z
+Ling-3.0-tiny-Q4_K_M.gguf: 0/1177709 pages in page cache = 0.0% (0.00 of 4.49 GiB) after evict request
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 0/1170202 pages in page cache = 0.0% (0.00 of 4.46 GiB) after evict request
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 0/1170202 pages in page cache = 0.0% (0.00 of 4.46 GiB) after evict request
+--- v2-fast-cold-2 2026-12-02T18:49:34Z
+Ling-3.0-tiny-Q4_K_M.gguf: 0/1177709 pages in page cache = 0.0% (0.00 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 0/1170202 pages in page cache = 0.0% (0.00 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 0/1170202 pages in page cache = 0.0% (0.00 of 4.46 GiB)
+v2-fast-cold-2 rc=0 wall_s=.720277474 OPEN mode=fast threads=4 seconds=0.686
+--- evict 2026-12-02T18:49:35Z
+Ling-3.0-tiny-Q4_K_M.gguf: 0/1177709 pages in page cache = 0.0% (0.00 of 4.49 GiB) after evict request
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 0/1170202 pages in page cache = 0.0% (0.00 of 4.46 GiB) after evict request
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 0/1170202 pages in page cache = 0.0% (0.00 of 4.46 GiB) after evict request
+--- v2-fast-cold-3 2026-12-02T18:49:35Z
+Ling-3.0-tiny-Q4_K_M.gguf: 0/1177709 pages in page cache = 0.0% (0.00 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 0/1170202 pages in page cache = 0.0% (0.00 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 0/1170202 pages in page cache = 0.0% (0.00 of 4.46 GiB)
+v2-fast-cold-3 rc=0 wall_s=.695906327 OPEN mode=fast threads=4 seconds=0.665
+--- evict 2026-12-02T18:49:36Z
+Ling-3.0-tiny-Q4_K_M.gguf: 0/1177709 pages in page cache = 0.0% (0.00 of 4.49 GiB) after evict request
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 0/1170202 pages in page cache = 0.0% (0.00 of 4.46 GiB) after evict request
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 0/1170202 pages in page cache = 0.0% (0.00 of 4.46 GiB) after evict request
+--- v2-verify-cold-1 2026-12-02T18:49:36Z
+Ling-3.0-tiny-Q4_K_M.gguf: 0/1177709 pages in page cache = 0.0% (0.00 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 0/1170202 pages in page cache = 0.0% (0.00 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 0/1170202 pages in page cache = 0.0% (0.00 of 4.46 GiB)
+v2-verify-cold-1 rc=0 wall_s=13.787957825 OPEN mode=fast threads=4 seconds=13.648
+--- evict 2026-12-02T18:49:51Z
+Ling-3.0-tiny-Q4_K_M.gguf: 0/1177709 pages in page cache = 0.0% (0.00 of 4.49 GiB) after evict request
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 0/1170202 pages in page cache = 0.0% (0.00 of 4.46 GiB) after evict request
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 0/1170202 pages in page cache = 0.0% (0.00 of 4.46 GiB) after evict request
+--- v1-fast-cold-1 2026-12-02T18:49:52Z
+Ling-3.0-tiny-Q4_K_M.gguf: 0/1177709 pages in page cache = 0.0% (0.00 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 0/1170202 pages in page cache = 0.0% (0.00 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 0/1170202 pages in page cache = 0.0% (0.00 of 4.46 GiB)
+v1-fast-cold-1 rc=0 wall_s=13.813766677 OPEN mode=fast threads=4 seconds=13.662
+--- mask0123-v2-verify-1 2026-12-02T19:07:29Z
+Ling-3.0-tiny-Q4_K_M.gguf: 1177709/1177709 pages in page cache = 100.0% (4.49 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 996246/1170202 pages in page cache = 85.1% (3.80 of 4.46 GiB)
+mask0123-v2-verify-1 rc=0 wall_s=10.733530436 OPEN mode=fast threads=4 seconds=10.566
+--- mask0123-v2-verify-2 2026-12-02T19:07:40Z
+Ling-3.0-tiny-Q4_K_M.gguf: 1177691/1177709 pages in page cache = 100.0% (4.49 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+mask0123-v2-verify-2 rc=0 wall_s=7.749151248 OPEN mode=fast threads=4 seconds=7.583
+--- mask0123-v2-verify-3 2026-12-02T19:07:49Z
+Ling-3.0-tiny-Q4_K_M.gguf: 1177709/1177709 pages in page cache = 100.0% (4.49 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+mask0123-v2-verify-3 rc=0 wall_s=7.664929690 OPEN mode=fast threads=4 seconds=7.506
+--- mask0123-v2-fast-warm-1 2026-12-02T19:07:57Z
+Ling-3.0-tiny-Q4_K_M.gguf: 1168423/1177709 pages in page cache = 99.2% (4.46 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+mask0123-v2-fast-warm-1 rc=0 wall_s=.182886590 OPEN mode=fast threads=4 seconds=0.155
+--- mask0123-v2-fast-warm-2 2026-12-02T19:07:58Z
+Ling-3.0-tiny-Q4_K_M.gguf: 1170282/1177709 pages in page cache = 99.4% (4.46 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+mask0123-v2-fast-warm-2 rc=0 wall_s=.105942683 OPEN mode=fast threads=4 seconds=0.077
+--- mask0123-v2-fast-warm-3 2026-12-02T19:07:58Z
+Ling-3.0-tiny-Q4_K_M.gguf: 1170282/1177709 pages in page cache = 99.4% (4.46 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+mask0123-v2-fast-warm-3 rc=0 wall_s=.102501532 OPEN mode=fast threads=4 seconds=0.075
+--- mask0123-v1-fast-1 2026-12-02T19:07:59Z
+Ling-3.0-tiny-Q4_K_M.gguf: 1170282/1177709 pages in page cache = 99.4% (4.46 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+mask0123-v1-fast-1 rc=0 wall_s=8.165613638 OPEN mode=fast threads=4 seconds=8.009
+--- mask0123-v1-fast-2 2026-12-02T19:08:08Z
+Ling-3.0-tiny-Q4_K_M.gguf: 1177709/1177709 pages in page cache = 100.0% (4.49 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+mask0123-v1-fast-2 rc=0 wall_s=7.662177574 OPEN mode=fast threads=4 seconds=7.498
+--- mask0123-v1-fast-3 2026-12-02T19:08:16Z
+Ling-3.0-tiny-Q4_K_M.gguf: 1177709/1177709 pages in page cache = 100.0% (4.49 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+mask0123-v1-fast-3 rc=0 wall_s=7.654682424 OPEN mode=fast threads=4 seconds=7.493

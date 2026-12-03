@@ -1,0 +1,14 @@
+--- ling_host.zig.orig-v2	2026-12-02 20:10:48
++++ src-v2/zig/build/ling_host.zig	2026-12-02 20:10:48
+@@ -33,4 +33,11 @@
+     }) });
+     b.step("tf-ling-cpu-decode", "Greedy Ling-3.0-tiny decode on the CPU from the Q4_K_M GGUF and prompt token IDs")
+         .dependOn(&b.addInstallArtifact(decode, .{}).step);
++    const kb = b.addExecutable(.{ .name = "ling-local-bench", .root_module = b.createModule(.{
++        .root_source_file = b.path("zig/tests/ling_local_bench.zig"),
++        .target = target,
++        .optimize = .ReleaseSafe,
++        .imports = &.{.{ .name = "ling_cpu", .module = release_cpu }},
++    }) });
++    b.step("tf-ling-local-bench", "local").dependOn(&b.addInstallArtifact(kb, .{}).step);
+ }

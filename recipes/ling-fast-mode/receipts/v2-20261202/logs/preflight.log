@@ -1,0 +1,79 @@
+== preflight 2026-12-02T18:13:56Z
+-- binaries on the board
+90451fa679a085d0629f8782de294be45ea2462b6d12ebb2b24c574d6cd971e3  bin/ling-card-bench-v1
+b00ee5ef883480610a05a778c717793ec72dfa1f7dbbb73dec62e325751f4051  bin/ling-card-bench-v2
+a3a7bfd34bbec365e911527c4e65c987b61e7052471c92370ad358f241f4d3ea  bin/ling-cpu-decode-v1
+f881c78dedbb40bb6fc5e8863757071cd12fd0ae24a2c70662e99661dbaa5be2  bin/ling-cpu-decode-v2
+-- binaries start (usage error expected, no model given)
+bin/ling-card-bench-v1 exit=1
+bin/ling-card-bench-v2 exit=1
+bin/ling-cpu-decode-v1 exit=1
+bin/ling-cpu-decode-v2 exit=1
+-- core types
+processor : 0 CPU part : 0xd4b
+processor : 1 CPU part : 0xd4b
+processor : 2 CPU part : 0xd4b
+processor : 3 CPU part : 0xd4b
+processor : 4 CPU part : 0xd05
+processor : 5 CPU part : 0xd05
+processor : 6 CPU part : 0xd05
+processor : 7 CPU part : 0xd05
+cpu0 capacity=915 max_kHz=2112000 governor=schedutil
+cpu1 capacity=915 max_kHz=2112000 governor=schedutil
+cpu2 capacity=1024 max_kHz=2361600 governor=ondemand
+cpu3 capacity=1024 max_kHz=2361600 governor=ondemand
+cpu4 capacity=446 max_kHz=1958400 governor=schedutil
+cpu5 capacity=446 max_kHz=1958400 governor=schedutil
+cpu6 capacity=446 max_kHz=1958400 governor=schedutil
+cpu7 capacity=446 max_kHz=1958400 governor=schedutil
+Model name:                              Cortex-A55
+Core(s) per socket:                      4
+CPU max MHz:                             1958.4000
+Model name:                              Cortex-A78C
+Core(s) per socket:                      4
+CPU max MHz:                             2361.6001
+-- kernel package history (was the kernel the same on 21 Nov?)
+6.8.0-1089-qcom #94-Ubuntu SMP PREEMPT_DYNAMIC Wed Sep 23 22:19:40 UTC 2026
+2026-10-03 06:57:26 upgrade linux-image-6.8.0-1078-qcom:arm64 6.8.0-1078.83 6.8.0-1078.83
+2026-10-03 07:09:06 install linux-image-6.8.0-1084-qcom:arm64 <none> 6.8.0-1084.89
+2026-10-03 07:09:07 upgrade linux-image-qcom:arm64 6.8.0-1078.83 6.8.0-1084.89
+2026-11-17 06:42:50 install linux-image-6.8.0-1089-qcom:arm64 <none> 6.8.0-1089.94
+2026-11-17 06:42:51 upgrade linux-image-qcom:arm64 6.8.0-1084.89 6.8.0-1089.94
+-- model
+-rw-rw-r-- 2 arduino arduino 4823894944 2026-10-24 14:39:05.372312931 +0000 /mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf
+-rw-rw-r-- 1 arduino arduino 5006816608 2026-11-20 11:50:57.704090633 +0000 /mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v1
+-rw-rw-r-- 1 arduino arduino 5006816688 2026-11-20 12:47:46.975453629 +0000 /mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v2
+-rw-rw-r-- 1 arduino arduino 4894541232 2026-11-20 19:51:52.230256208 +0000 /mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v4
+-rw-rw-r-- 1 arduino arduino 4793146816 2026-11-21 12:36:12.738366261 +0000 /mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5
+-rw-rw-r-- 1 arduino arduino 4793146816 2026-11-21 11:40:44.012820861 +0000 /mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5.final6a-backup-20261121
+-rw-rw-r-- 1 arduino arduino 4793146800 2026-11-21 11:14:03.669737688 +0000 /mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5.kernel-probe-backup-20261121
+inode=17301509 links=2 size=4823894944 mtime=2026-10-24 14:39:05.372312931 +0000 ctime=2026-11-19 22:01:10.350602659 +0000
+-- sha256 of the model (pinned: 246d67d45f5b0c7447ca0ce0bdb8b46b8a47b593c5068635dc16422c051d7be9)
+246d67d45f5b0c7447ca0ce0bdb8b46b8a47b593c5068635dc16422c051d7be9  /mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf
+sha256sum took 4.119790326 s
+MODEL SHA-256 MATCHES THE PINNED VALUE
+-- existing .tf_repack8.v5 against what the v1 build checks (magic, model size/inode/mtime/ctime, model hash, payload hash)
+  magic TFRP8V05: ok
+  model size: ok
+  model inode: ok
+  model mtime: ok
+  model ctime: ok
+  total_bytes == file length: ok
+  model hash in header == pinned: ok
+  payload hash in header == sha256 of bytes 160..end: ok
+  entries=9158 data_offset=439744 payload_sha256=5406d2a5cdbf20b3abba26ce8d18fb5f58ea180d5fb31737ccb70f8b1519c087
+V5 CACHE WILL BE ACCEPTED BY V1 AS IT IS
+-- no v6 cache or temp file yet?
+ls: cannot access '/mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6': No such file or directory
+ls: cannot access '/mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6.tmp': No such file or directory
+ls: cannot access '/mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5.tmp': No such file or directory
+-- demo services before anything is stopped
+MainPID=2215 NRestarts=0 Id=ling-server.service ActiveState=active SubState=running UnitFileState=enabled 
+MainPID=2191 NRestarts=0 Id=ling-tensorfold-q4-cache.service ActiveState=active SubState=running UnitFileState=enabled 
+MainPID=3070 NRestarts=0 Id=notes-proxy.service ActiveState=active SubState=running UnitFileState=enabled 
+llama-server /health: {"status":"ok"} http=200
+llama-server /v1/models: {"models":[{"name":"/mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf","model":"/mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf","modified_at":"","size":"","digest":"","type":"model","description":"","tags":[""],"capabilities":["completion"],"parameters":"","details":{"parent_model":"","format":"gguf","family":"","families":[""],"parameter_size":"","quantization_level":""}}],"object":"list","data":[{"id":"/mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf","aliases":["/mnt/nvme/models/Ling-3.0-tiny-Q4_K_M.gguf"],"tags":[],"object":"model","created":1796235250,"owned_by":"llamacpp","meta":{"vocab_type":2,"n_vocab"
+tensorfold serve /v1/models: {"object": "list", "data": [{"id": "ling", "object": "model", "created": 1796235250, "owned_by": "tensorfold", "capabilities": {"text_generation": true, "context_fitted": false, "call_gates": false, "loop_guard": true, "thinking_budget": true, "reasoning": true, "answer_limit": true, "structures": true, "logprobs": true, "penalties": false, "prompt_logprobs": false, "prompt_cache": true, "warm_turns": false, "plain_only": true, "decides": false, "pictures": false, "greedy_only": true, "slide_conversations": false, "vision": false, "speech": false, "embeddings": false, "readouts": false, "reran
+tensorfold serve /health: {"status": "ok", "model": "ling", "model_ids": ["ling"], "max_batch_size": 1, "warming": false, "memory": {}, "live": {"connections": 0, "waiting": 0, "decode_tokens_per_second": 0.0, "prefill_tokens_per_second": 0.0}, "version": "1.2.9", "backend": "cpu"} http=200
+notes-proxy port 8090: 1 listener(s)
+== preflight done 2026-12-02T18:14:13Z

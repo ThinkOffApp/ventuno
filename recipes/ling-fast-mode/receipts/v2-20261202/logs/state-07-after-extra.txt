@@ -1,0 +1,136 @@
+== 07-after-extra == 2026-12-02T18:53:45Z
+-- uptime
+ 18:53:45 up  1:01,  3 users,  load average: 3.63, 3.14, 3.20
+-- kernel
+Linux ventunoq 6.8.0-1089-qcom #94-Ubuntu SMP PREEMPT_DYNAMIC Wed Sep 23 22:19:40 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
+-- memory (MiB)
+               total        used        free      shared  buff/cache   available
+Mem:           15284        1218         901          71       13479       14066
+Swap:              0           0           0
+-- cpufreq policies
+policy0 cpus=0 1 governor=schedutil min=902400 max=2112000 cpuinfo_max=2112000 cur=2112000
+policy2 cpus=2 3 governor=ondemand min=940800 max=2361600 cpuinfo_max=2361600 cur=940800
+policy4 cpus=4 5 6 7 governor=schedutil min=844800 max=1958400 cpuinfo_max=1958400 cur=1113600
+-- power profile
+balanced
+-- thermal zones (milli degC)
+thermal_zone0 aoss-2-thermal 37700
+thermal_zone1 cpu-1-0-0-thermal 37700
+thermal_zone10 aoss-3-thermal 37700
+thermal_zone11 cpu-1-0-1-thermal 38000
+thermal_zone12 cpu-1-1-1-thermal 37300
+thermal_zone13 cpu-1-2-1-thermal 38000
+thermal_zone14 cpu-1-3-1-thermal 37700
+thermal_zone15 nsp-0-0-1-thermal 36900
+thermal_zone16 nsp-0-1-1-thermal 37700
+thermal_zone17 nsp-0-2-1-thermal 37700
+thermal_zone18 ddrss-1-thermal 37700
+thermal_zone19 cpuss-1-1-thermal 37700
+thermal_zone2 cpu-1-1-0-thermal 37700
+thermal_zone20 aoss-0-thermal 37700
+thermal_zone21 cpu-0-0-0-thermal 38000
+thermal_zone22 pmm8620au_0_sail_xo 40991
+thermal_zone23 cpu-0-1-0-thermal 37700
+thermal_zone24 pmm8620au_0_ufs0 37193
+thermal_zone25 cpu-0-2-0-thermal 37300
+thermal_zone26 cpu-0-3-0-thermal 37300
+thermal_zone27 pmm8620au_0_xo 40292
+thermal_zone28 gpuss-0-thermal 38000
+thermal_zone29 audio-thermal 37300
+thermal_zone3 cpu-1-2-0-thermal 38000
+thermal_zone30 camss-0-thermal 37700
+thermal_zone31 pmm8650au_1_sdram 42414
+thermal_zone32 pcie-0-thermal 37700
+thermal_zone33 cpuss-0-0-thermal 37700
+thermal_zone34 pmm8620au_0_mbg_tz 36836
+thermal_zone35 aoss-1-thermal 37900
+thermal_zone36 cpu-0-0-1-thermal 37500
+thermal_zone37 pmm8650au_1_mbg_tz 38007
+thermal_zone38 cpu-0-1-1-thermal 37900
+thermal_zone39 pmm8620au-0-therm 36803
+thermal_zone4 cpu-1-3-0-thermal 37700
+thermal_zone40 cpu-0-2-1-thermal 37900
+thermal_zone41 cpu-0-3-1-thermal 37100
+thermal_zone42 pmm8650au-1-therm 37840
+thermal_zone43 gpuss-1-thermal 37500
+thermal_zone44 video-thermal 37900
+thermal_zone45 camss-1-thermal 37500
+thermal_zone46 pcie-1-thermal 38300
+thermal_zone47 cpuss-0-1-thermal 38300
+thermal_zone5 nsp-0-0-0-thermal 37300
+thermal_zone6 nsp-0-1-0-thermal 37300
+thermal_zone7 nsp-0-2-0-thermal 37700
+thermal_zone8 ddrss-0-thermal 37700
+thermal_zone9 cpuss-1-0-thermal 37700
+-- demo services (systemd --user)
+ling-server.service: inactive pid=0
+ling-tensorfold-q4-cache.service: inactive pid=0
+notes-proxy.service: inactive pid=0
+-- running user services
+  dbus.service                                                     loaded active running D-Bus User Message Bus
+  filter-chain.service                                             loaded active running PipeWire filter chain daemon
+  pipewire-pulse.service                                           loaded active running PipeWire PulseAudio
+  pipewire.service                                                 loaded active running PipeWire Multimedia Service
+  snap.snapd-desktop-integration.snapd-desktop-integration.service loaded active running Service for snap application snapd-desktop-integration.snapd-desktop-integration
+  wireplumber.service                                              loaded active running Multimedia Service Session Manager
+  xdg-document-portal.service                                      loaded active running flatpak document portal service
+  xdg-permission-store.service                                     loaded active running sandboxed app permission store
+-- running system services
+accounts-daemon.service adbd.service adsprpcd.service arduino-app-cli.service arduino-cloud-connector.service arduino-router-serial.service arduino-router.service avahi-daemon.service bluealsa-aplay.service bluealsa.service bluetooth.service carwatch-chat.service carwatch-obd.service cdsprpcd.service colord.service containerd.service cron.service cups-browsed.service cups.service dbus.service docker.service fwupd.service gdm.service gdsprpcd.service gnome-remote-desktop.service kerneloops.service ModemManager.service multipathd.service NetworkManager.service pd-mapper.service polkit.service power-profiles-daemon.service property-vault.service qrtr-ns.service rsyslog.service rtkit-daemon.service serial-getty@ttyMSM0.service snapd.service ssh.service switcheroo-control.service systemd-journald.service systemd-logind.service systemd-oomd.service systemd-resolved.service systemd-timesyncd.service systemd-udevd.service udisks2.service unattended-upgrades.service upower.service user@1000.service user@123.service wpa_supplicant.service 
+-- docker containers
+-- top (one batch sample)
+top - 18:53:47 up  1:01,  3 users,  load average: 3.63, 3.14, 3.20
+Tasks: 382 total,   1 running, 381 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  1.1 us,  1.1 sy,  0.0 ni, 97.8 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :  15285.0 total,    914.2 free,   1205.1 used,  13479.7 buff/cache     
+MiB Swap:      0.0 total,      0.0 free,      0.0 used.  14079.9 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+  12716 arduino   20   0   14788   5040   2960 R   8.3   0.0   0:00.02 top
+      1 root      20   0   25280  15044   8228 S   0.0   0.1   0:18.77 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.05 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_release
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_p
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthread
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_kthread
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace_kthread
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.06 ksoftirqd/0
+     17 root      20   0       0      0      0 I   0.0   0.0   0:03.11 rcu_preempt
+     18 root      rt   0       0      0      0 S   0.0   0.0   0:00.07 migration/0
+     19 root     -51   0       0      0      0 S   0.0   0.0   0:00.00 idle_inject/0
+     20 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     21 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+-- processes by resident memory
+    PID USER     %CPU %MEM   RSS ELAPSED COMMAND
+   2568 gdm       0.4  0.6 105048   3660 /usr/bin/gnome-shell
+   2041 root      0.0  0.2 34896    3662 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock
+   2719 gdm       0.0  0.2 33020    3658 /usr/bin/Xwayland :1024 -rootless -noreset -accessx -core -auth /run/user/123/.mutter-Xwaylandauth.1UNMZ3 -listenfd 4 -listenfd 5 -displayfd 6 -initfd 7 -byteswappedclients
+   3342 root      0.2  0.2 32920    3582 /usr/libexec/fwupd/fwupd
+   2969 gdm       0.0  0.2 31860    3656 /usr/libexec/mutter-x11-frames
+    668 root      0.0  0.1 26892    3678 /sbin/multipathd -d -s
+   2993 gdm       0.0  0.1 24532    3655 /usr/libexec/ibus-x11 --kill-daemon
+   1591 root      0.2  0.1 24060    3671 /snap/snapd/current/usr/lib/snapd/snapd
+   2033 arduino   0.0  0.1 22468    3662 /usr/bin/python3 -u -m carwatch.webchat --port 8088
+   2605 arduino   0.0  0.1 22284    3660 /usr/bin/arduino-app-cli daemon --port 8800 --log-level error
+   1945 root      0.1  0.1 20704    3668 /usr/bin/containerd
+-- listening TCP
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess
+LISTEN 0      4096       127.0.0.1:5683       0.0.0.0:*          
+LISTEN 0      4096         0.0.0.0:22         0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:7500       0.0.0.0:*          
+LISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:8800       0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:631        0.0.0.0:*          
+LISTEN 0      4096      127.0.0.54:53         0.0.0.0:*          
+LISTEN 0      5            0.0.0.0:8088       0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:36161      0.0.0.0:*          
+LISTEN 0      4096            [::]:22            [::]:*          
+LISTEN 0      4096           [::1]:631           [::]:*          
+-- page cache
+Ling-3.0-tiny-Q4_K_M.gguf: 1177709/1177709 pages in page cache = 100.0% (4.49 of 4.49 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v5: 1170202/1170202 pages in page cache = 100.0% (4.46 of 4.46 GiB)
+Ling-3.0-tiny-Q4_K_M.gguf.tf_repack8.v6: 1003059/1170202 pages in page cache = 85.7% (3.83 of 4.46 GiB)

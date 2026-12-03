@@ -1,0 +1,10 @@
+Every binary run on the board on 2 Dec 2026 (SHA-256 in binaries.sha256, read back on the board: logs/preflight.log, logs/driver.log).
+
+ling-card-bench-v1        pp512/tg128 and start-up, v1: TensorFold ac4cb4f53 + recipes/ling-fast-mode/patches/0001 (v1 patch). Built 2 Dec, see build/BUILD-COMMANDS.txt.
+ling-card-bench-v2        pp512/tg128 and start-up, v2: TensorFold c464c9128 + recipes/ling-fast-mode-v2/patches/0001 (v2 patch). Built 2 Dec.
+ling-cpu-decode-v1        --step-hashes output check, v1 (same tree as ling-card-bench-v1, README build command).
+ling-cpu-decode-v2        --step-hashes output check, v2 (same tree as ling-card-bench-v2, README build command).
+ling-card-bench-21nov-r5  control only: unchanged copy of BOARD_HOME/ling-r5-card-bench on the board, the binary measured on 21 Nov
+                          (its SHA-256 is "measured_binary_sha256" in ../v1-20261121/provenance.json). Not built today.
+
+Mac copies: ~/work/ling-v2-wholemodel-20261202/bin/ (the first four). Board copies: BOARD_HOME/ling-v2-wholemodel-20261202/bin/ (all five).

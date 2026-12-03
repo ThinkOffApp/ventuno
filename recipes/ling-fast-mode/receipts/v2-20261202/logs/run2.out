@@ -1,0 +1,26 @@
+2026-12-02T18:59:41Z stage 2 driver start, pid 14861
+2026-12-02T18:59:42Z deadman timer armed rc=0
+2026-12-02T18:59:45Z stopping ling-server.service ling-tensorfold-q4-cache.service notes-proxy.service
+2026-12-02T18:59:46Z stop rc=0
+2026-12-02T18:59:51Z ling-server.service is inactive
+2026-12-02T18:59:51Z ling-tensorfold-q4-cache.service is inactive
+2026-12-02T18:59:51Z notes-proxy.service is inactive
+2026-12-02T19:00:15Z PHASE bench mask 0-3: rounds 2 and 3 (round 1 = extra-mask0123-* of stage 1), order v2 v1 / v1 v2
+2026-12-02T19:01:57Z mask0123-card-fast-v2-round2 rc=0  open 0.435 s | pp512 mean 42.87 (min 42.86, max 42.88, n=3) | tg128 mean 23.42 (min 23.41, max 23.44, n=3) | logits 474158094cef5fe9,9520511401083cd0
+2026-12-02T19:03:54Z mask0123-card-fast-v1-round2 rc=0  open 13.508 s | pp512 mean 41.89 (min 41.88, max 41.90, n=3) | tg128 mean 23.27 (min 23.21, max 23.33, n=3) | logits 474158094cef5fe9,9520511401083cd0
+2026-12-02T19:05:44Z mask0123-card-fast-v1-round3 rc=0  open 7.500 s | pp512 mean 41.86 (min 41.85, max 41.86, n=3) | tg128 mean 23.37 (min 23.36, max 23.37, n=3) | logits 474158094cef5fe9,9520511401083cd0
+2026-12-02T19:07:26Z mask0123-card-fast-v2-round3 rc=0  open 0.099 s | pp512 mean 43.47 (min 43.43, max 43.51, n=3) | tg128 mean 23.51 (min 23.48, max 23.52, n=3) | logits 474158094cef5fe9,9520511401083cd0
+2026-12-02T19:07:29Z PHASE startup mask 0-3, warm
+2026-12-02T19:08:27Z PHASE control: 21 Nov binary on today's board
+2026-12-02T19:08:27Z 21 Nov binary copied, SHA-256 matches provenance.json (60d4d43d81cff27c58fcc0b59e17b36f980c6278fb483f6338eb016c7df57d1e)
+2026-12-02T19:10:43Z control-21nov-binary-mask0123-a rc=0 BOARD_HOME/ling-v2-wholemodel-20261202/logs/control-21nov-binary-mask0123-a.log | pp512 mean 41.85 (min 41.79, max 41.88, n=3) | tg128 mean 22.96 (min 22.57, max 23.17, n=3) | logits 
+2026-12-02T19:14:00Z control-21nov-binary-mask0357 rc=0 BOARD_HOME/ling-v2-wholemodel-20261202/logs/control-21nov-binary-mask0357.log | pp512 mean 19.36 (min 19.34, max 19.39, n=3) | tg128 mean 11.26 (min 11.26, max 11.26, n=3) | logits 
+2026-12-02T19:15:55Z control-21nov-binary-mask0123-b rc=0 BOARD_HOME/ling-v2-wholemodel-20261202/logs/control-21nov-binary-mask0123-b.log | pp512 mean 41.21 (min 41.20, max 41.21, n=3) | tg128 mean 23.26 (min 23.25, max 23.28, n=3) | logits 
+2026-12-02T19:16:10Z stage 2 measurements done
+2026-12-02T19:16:10Z RESTORE (stage 2): starting the demo services again
+2026-12-02T19:16:10Z start ling-server.service rc=0
+2026-12-02T19:16:17Z llama-server /health after 8s of waiting: {"status":"ok"} http=200
+2026-12-02T19:16:18Z start ling-tensorfold-q4-cache.service rc=0
+2026-12-02T19:16:18Z start notes-proxy.service rc=0
+2026-12-02T19:16:22Z deadman timer removed rc=0
+2026-12-02T19:16:26Z RESTORE (stage 2) done

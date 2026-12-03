@@ -1,0 +1,16 @@
+== read-only look at the system services named carwatch-* (not stopped by this run; they are system units) 2026-12-02T19:26:48Z
+MainPID=2033 MemoryCurrent=14426112 CPUUsageNSec=2113921000 User=arduino Id=carwatch-chat.service ActiveState=active SubState=running ActiveEnterTimestamp=Sat 2026-11-28 12:59:10 UTC 
+Description=CarWatch phone dashboard (webchat :8088)
+User=arduino
+ExecStart=/usr/bin/python3 -u -m carwatch.webchat --port 8088
+MainPID=1939 MemoryCurrent=8159232 CPUUsageNSec=657539000 User=arduino Id=carwatch-obd.service ActiveState=active SubState=running ActiveEnterTimestamp=Sat 2026-11-28 12:59:04 UTC 
+Description=CarWatch zero-touch OBD (watch the cable, read the engine, post)
+User=arduino
+ExecStart=/usr/bin/python3 -m carwatch.obdwatch
+-- their processes: pid, elapsed s, cpu time, rss kB, psr, args
+   2033    5644 00:00:02 17872   4 /usr/bin/python3 -u -m carwatch.webchat --port 8088
+   1939    5650 00:00:00 10156   6 /usr/bin/python3 -m carwatch.obdwatch
+-- who listens on 8088
+LISTEN 0      5            0.0.0.0:8088       0.0.0.0:*    users:(("python3",pid=2033,fd=3))         
+-- uptime
+ 19:26:49 up  1:34,  2 users,  load average: 0.01, 0.40, 1.38

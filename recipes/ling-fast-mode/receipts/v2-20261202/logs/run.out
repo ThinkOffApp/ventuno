@@ -1,0 +1,35 @@
+2026-12-02T18:16:04Z driver start, pid 6132
+2026-12-02T18:16:04Z deadman timer armed rc=0
+2026-12-02T18:16:07Z stopping ling-server.service ling-tensorfold-q4-cache.service notes-proxy.service
+2026-12-02T18:16:08Z stop rc=0
+2026-12-02T18:16:13Z ling-server.service is inactive
+2026-12-02T18:16:13Z ling-tensorfold-q4-cache.service is inactive
+2026-12-02T18:16:13Z notes-proxy.service is inactive
+2026-12-02T18:16:36Z PHASE build-v6: first v2 --fast start
+2026-12-02T18:17:05Z v2 first --fast start rc=0 wall=28.574079367 s: OPEN mode=fast threads=4 seconds=28.428 
+2026-12-02T18:17:08Z PHASE hashcheck: --step-hashes, v1 (base) against v2 (cand), 3 prompts
+2026-12-02T18:28:25Z hashcheck rc=0 last line: ALL STEP HASHES EQUAL
+2026-12-02T18:28:25Z raw step hashes, 37-token prompt, 32 steps, 4 threads
+2026-12-02T18:28:38Z v1 rc=0
+2026-12-02T18:28:43Z v2 rc=0
+2026-12-02T18:28:43Z raw step hashes: v1 and v2 IDENTICAL (32 steps)
+2026-12-02T18:28:47Z PHASE bench: 1 warm-up + 3 measured per process, order v1 v2 / v2 v1 / v1 v2
+2026-12-02T18:31:58Z card-fast-v1-round1 rc=0  open 7.851 s | pp512 mean 19.46 (min 19.46, max 19.46, n=3) | tg128 mean 11.29 (min 11.29, max 11.30, n=3) | logits 474158094cef5fe9,9520511401083cd0
+2026-12-02T18:34:56Z card-fast-v2-round1 rc=0  open 0.136 s | pp512 mean 19.88 (min 19.86, max 19.89, n=3) | tg128 mean 12.39 (min 12.39, max 12.40, n=3) | logits 474158094cef5fe9,9520511401083cd0
+2026-12-02T18:37:53Z card-fast-v2-round2 rc=0  open 0.111 s | pp512 mean 19.84 (min 19.83, max 19.87, n=3) | tg128 mean 12.36 (min 12.35, max 12.37, n=3) | logits 474158094cef5fe9,9520511401083cd0
+2026-12-02T18:41:03Z card-fast-v1-round2 rc=0  open 7.646 s | pp512 mean 19.42 (min 19.41, max 19.42, n=3) | tg128 mean 11.28 (min 11.27, max 11.28, n=3) | logits 474158094cef5fe9,9520511401083cd0
+2026-12-02T18:44:14Z card-fast-v1-round3 rc=0  open 7.708 s | pp512 mean 19.41 (min 19.41, max 19.41, n=3) | tg128 mean 11.27 (min 11.25, max 11.29, n=3) | logits 474158094cef5fe9,9520511401083cd0
+2026-12-02T18:47:11Z card-fast-v2-round3 rc=0  open 0.105 s | pp512 mean 19.85 (min 19.84, max 19.86, n=3) | tg128 mean 12.35 (min 12.34, max 12.36, n=3) | logits 474158094cef5fe9,9520511401083cd0
+2026-12-02T18:47:14Z PHASE startup: page cache as the benchmark left it
+2026-12-02T18:48:11Z PHASE startup-cold: the three files evicted from the page cache with posix_fadvise (no root)
+2026-12-02T18:50:10Z PHASE extra: mask 0-3 (the four Cortex-A78C cores), one process per build
+2026-12-02T18:52:00Z extra-mask0123-card-fast-v1 rc=0  open 7.437 s | pp512 mean 41.85 (min 41.85, max 41.85, n=3) | tg128 mean 23.15 (min 22.69, max 23.38, n=3) | logits 474158094cef5fe9,9520511401083cd0
+2026-12-02T18:53:45Z extra-mask0123-card-fast-v2 rc=0  open 0.402 s | pp512 mean 43.73 (min 43.72, max 43.74, n=3) | tg128 mean 23.69 (min 23.68, max 23.70, n=3) | logits 474158094cef5fe9,9520511401083cd0
+2026-12-02T18:53:48Z measurements done
+2026-12-02T18:53:48Z RESTORE: starting the demo services again
+2026-12-02T18:53:49Z start ling-server.service rc=0
+2026-12-02T18:54:06Z llama-server /health after 17s of waiting: {"status":"ok"} http=200
+2026-12-02T18:54:07Z start ling-tensorfold-q4-cache.service rc=0
+2026-12-02T18:54:07Z start notes-proxy.service rc=0
+2026-12-02T18:54:11Z deadman timer removed rc=0
+2026-12-02T18:54:15Z RESTORE done
