@@ -28,7 +28,8 @@ Gemma on the NPU 3, the NPU rows for Ornith 9B and Ling 1, the 35B rows 1. The T
 The board answers spoken questions on its own: Whisper turns speech into text, Ling-3.0-tiny writes the answer, and
 Piper speaks it, all locally. Ling runs on [TensorFold](https://github.com/ashhart/TensorFold), a native Zig inference
 engine by Ash ([@ashhart](https://github.com/ashhart)), on the board's ARM CPU. Thank you, Ash, for TensorFold and
-for reviewing our work on it.
+for reviewing our work on it. Thank you also to Mia ([MiaAI-Lab](https://github.com/MiaAI-Lab)), whose TensorFold
+recipes set the pattern these recipes follow.
 
 - **Speed in our fast mode**, four fast CPU cores, the same file and benchmark shape as the table above: 38.4 tokens a
   second reading a 512-token prompt and 21.2 decoding 128 tokens (three runs, 21 November 2026). That decodes
