@@ -1,0 +1,9 @@
+Ling Hexagon prompt prefill recipe for TensorFold
+Copyright 2026 ThinkOff
+Recipe and patch: Apache License 2.0; see LICENSE.
+TensorFold: Ash Hart, Apache-2.0, https://github.com/ashhart/TensorFold
+CPU ARM repack code derived from llama.cpp, MIT; original attribution retained.
+GenieX source: Qualcomm Technologies, Inc. and/or its subsidiaries, BSD-3-Clause.
+llama.cpp/ggml source: MIT. Runtime binaries and model weights are not included.
+Qualcomm DSP/QAIRT/driver binary redistribution terms are not established here.
+Separate upstream Hexagon work: tgerighty, TensorFold #5275.

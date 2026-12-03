@@ -1,0 +1,22 @@
+{
+    "base": "f7317a22747bd1eac009d31ea8c76d03f6cd5efc",
+    "endpoint": "cd5d889ea",
+    "tree": "de97cd387eb2e67d11493eb06294ff662a11a038",
+    "measured_binaries_source": {
+        "endpoint": "c35d99169",
+        "tree": "55064ca555e3d6c3ded86b21f78329b929a4ed33",
+        "note": "The measured board binaries were built from the original history (the c35d99169 lineage), not from the recipe endpoint. No binary built from the recipe endpoint has been run on the board."
+    },
+    "endpoint_relation": "The recipe endpoint is the original top commit c35d99169 with three label strings reworded and nothing else changed: the commit subject, the tf-ling-htp-card-bench build step description in zig/build/ling_host.zig, and the header comment of zig/tests/ling_htp_card_bench.zig. The other 13 patches in the mailbox are byte-identical to the series generated from the original history. The commit message's sentence that counts the harness file's changes against the 21 Nov export was corrected from one to two for the same reason.",
+    "recipe_model_expected_sha256": "246d67d45f5b0c7447ca0ce0bdb8b46b8a47b593c5068635dc16422c051d7be9",
+    "model_hash_source": "Earlier CPU fast-mode recipe; not freshly measured on board",
+    "upstream_hexagon_issue": {
+        "url": "https://github.com/ashhart/TensorFold/issues/5275",
+        "author": "tgerighty",
+        "title": "Proposal: opt-in Qualcomm Hexagon HTP support on ARM64 Linux"
+    },
+    "runtime_release": "https://github.com/qualcomm/GenieX/releases/tag/v0.9.3",
+    "license_source": "https://github.com/qualcomm/GenieX/blob/v0.9.3/LICENSE",
+    "wrapper_syntax": "PASS",
+    "deployment_path_scan": "PASS; home paths, IPv4 and known hostnames absent"
+}

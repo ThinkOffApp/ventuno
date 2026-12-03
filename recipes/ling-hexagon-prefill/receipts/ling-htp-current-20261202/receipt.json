@@ -1,0 +1,386 @@
+{
+  "date": "2026-12-02",
+  "mask": "0-3",
+  "services_stopped": false,
+  "runtime_sha256": {
+    "libggml-base.so": "5f70e70090887048a2c8f2a8b5e0b7cbef8c41286c08a2a3618cab9e5d8152bd",
+    "libggml.so": "57a466707369aa5e3148eb579f85bc3f4233e7366ec673dafbb11f86fd94ce0f",
+    "libggml-hexagon.so": "289454bbdb22c66e726c7b4cd04a6d5f452932da037371b3c6140575d753c1a2"
+  },
+  "records": [
+    {
+      "label": "cpu8",
+      "binary_sha256": "b16662cf5acee98c700eb1765ace9b2af9d63ddacca93d1af75ab74672d41738",
+      "command": [
+        "taskset",
+        "-c",
+        "0-3",
+        "RUN_DIR/ling-htp-card-bench",
+        "MODEL.gguf",
+        "cpu8",
+        "RUNTIME_DIR"
+      ],
+      "returncode": 0,
+      "process_s": 73.97826167399944,
+      "load_before": "0.22",
+      "times": [
+        {
+          "phase": "pp512",
+          "repeat": 0,
+          "external_tps": 31.900233799224722,
+          "internal": [
+            "ns=16049432286",
+            "tps=31.901440"
+          ]
+        },
+        {
+          "phase": "pp512",
+          "repeat": 1,
+          "external_tps": 43.51261204451072,
+          "internal": [
+            "ns=11766304494",
+            "tps=43.514087"
+          ]
+        },
+        {
+          "phase": "pp512",
+          "repeat": 2,
+          "external_tps": 43.58778342586166,
+          "internal": [
+            "ns=11745984167",
+            "tps=43.589366"
+          ]
+        },
+        {
+          "phase": "pp512",
+          "repeat": 3,
+          "external_tps": 43.601257606912675,
+          "internal": [
+            "ns=11741471444",
+            "tps=43.606119"
+          ]
+        },
+        {
+          "phase": "tg128",
+          "repeat": 0,
+          "external_tps": 23.670867419434042,
+          "internal": [
+            "ns=5406323761",
+            "tps=23.675978"
+          ]
+        },
+        {
+          "phase": "tg128",
+          "repeat": 1,
+          "external_tps": 23.692456065573413,
+          "internal": [
+            "ns=5401294772",
+            "tps=23.698022"
+          ]
+        },
+        {
+          "phase": "tg128",
+          "repeat": 2,
+          "external_tps": 23.699181539989414,
+          "internal": [
+            "ns=5399722177",
+            "tps=23.704923"
+          ]
+        },
+        {
+          "phase": "tg128",
+          "repeat": 3,
+          "external_tps": 23.663151503662114,
+          "internal": [
+            "ns=5408904078",
+            "tps=23.664683"
+          ]
+        }
+      ],
+      "major_faults": 6757,
+      "rss_kib": 4013748,
+      "min_available_kib": 9160868,
+      "low_guard": [],
+      "setup": [
+        "SETUP mode=cpu8 fast_open_ns=727616987 head_ns=null prefill=null"
+      ],
+      "checks": [
+        "CHECK pp512 0 id=220 logits=881b50b85111e215fbc0b1599382e1b35a2f6457575eff5568724eb90436ef0d",
+        "CHECK pp512 1 id=220 logits=881b50b85111e215fbc0b1599382e1b35a2f6457575eff5568724eb90436ef0d",
+        "CHECK pp512 2 id=220 logits=881b50b85111e215fbc0b1599382e1b35a2f6457575eff5568724eb90436ef0d",
+        "CHECK pp512 3 id=220 logits=881b50b85111e215fbc0b1599382e1b35a2f6457575eff5568724eb90436ef0d",
+        "CHECK tg128 0 id=220 logits=f7162cb2e503af226fb8b21491a76e5618f38d193cdc9e2ce9b49a3fc8cfd6ae",
+        "CHECK tg128 1 id=220 logits=f7162cb2e503af226fb8b21491a76e5618f38d193cdc9e2ce9b49a3fc8cfd6ae",
+        "CHECK tg128 2 id=220 logits=f7162cb2e503af226fb8b21491a76e5618f38d193cdc9e2ce9b49a3fc8cfd6ae",
+        "CHECK tg128 3 id=220 logits=f7162cb2e503af226fb8b21491a76e5618f38d193cdc9e2ce9b49a3fc8cfd6ae"
+      ]
+    },
+    {
+      "label": "prefill512",
+      "binary_sha256": "b16662cf5acee98c700eb1765ace9b2af9d63ddacca93d1af75ab74672d41738",
+      "command": [
+        "taskset",
+        "-c",
+        "0-3",
+        "RUN_DIR/ling-htp-card-bench",
+        "MODEL.gguf",
+        "prefill512",
+        "RUNTIME_DIR"
+      ],
+      "returncode": 0,
+      "process_s": 58.23808905900114,
+      "load_before": "3.16",
+      "times": [
+        {
+          "phase": "pp512",
+          "repeat": 0,
+          "external_tps": 54.5698623697871,
+          "internal": [
+            "ns=9381873024",
+            "tps=54.573324"
+          ]
+        },
+        {
+          "phase": "pp512",
+          "repeat": 1,
+          "external_tps": 56.61140113046526,
+          "internal": [
+            "ns=9044183776",
+            "tps=56.610968"
+          ]
+        },
+        {
+          "phase": "pp512",
+          "repeat": 2,
+          "external_tps": 63.152156205315094,
+          "internal": [
+            "ns=8107335910",
+            "tps=63.152681"
+          ]
+        },
+        {
+          "phase": "pp512",
+          "repeat": 3,
+          "external_tps": 62.88919038419867,
+          "internal": [
+            "ns=8141208674",
+            "tps=62.889925"
+          ]
+        },
+        {
+          "phase": "tg128",
+          "repeat": 0,
+          "external_tps": 23.595146467827487,
+          "internal": [
+            "ns=5424776353",
+            "tps=23.595443"
+          ]
+        },
+        {
+          "phase": "tg128",
+          "repeat": 1,
+          "external_tps": 23.603370222190563,
+          "internal": [
+            "ns=5422885634",
+            "tps=23.603669"
+          ]
+        },
+        {
+          "phase": "tg128",
+          "repeat": 2,
+          "external_tps": 23.609517864965166,
+          "internal": [
+            "ns=5420523562",
+            "tps=23.613955"
+          ]
+        },
+        {
+          "phase": "tg128",
+          "repeat": 3,
+          "external_tps": 23.625679342035653,
+          "internal": [
+            "ns=5417500972",
+            "tps=23.627130"
+          ]
+        }
+      ],
+      "major_faults": 62,
+      "rss_kib": 5769776,
+      "min_available_kib": 6961124,
+      "low_guard": [],
+      "setup": [
+        "SETUP mode=prefill512 fast_open_ns=39782317 head_ns=null prefill=.{ .upload_ns = 1002553023, .tensors = 205, .expert_layers = 0, .used_bytes = 440967168, .budget_bytes = 2936012800 }"
+      ],
+      "checks": [
+        "CHECK pp512 0 id=220 logits=2d756407a1c6f9abe925c044ecaacf9a4e778e192c6047573aa76f09a9fe42ac",
+        "CHECK pp512 1 id=220 logits=2d756407a1c6f9abe925c044ecaacf9a4e778e192c6047573aa76f09a9fe42ac",
+        "CHECK pp512 2 id=220 logits=2d756407a1c6f9abe925c044ecaacf9a4e778e192c6047573aa76f09a9fe42ac",
+        "CHECK pp512 3 id=220 logits=2d756407a1c6f9abe925c044ecaacf9a4e778e192c6047573aa76f09a9fe42ac",
+        "CHECK tg128 0 id=220 logits=f7162cb2e503af226fb8b21491a76e5618f38d193cdc9e2ce9b49a3fc8cfd6ae",
+        "CHECK tg128 1 id=220 logits=f7162cb2e503af226fb8b21491a76e5618f38d193cdc9e2ce9b49a3fc8cfd6ae",
+        "CHECK tg128 2 id=220 logits=f7162cb2e503af226fb8b21491a76e5618f38d193cdc9e2ce9b49a3fc8cfd6ae",
+        "CHECK tg128 3 id=220 logits=f7162cb2e503af226fb8b21491a76e5618f38d193cdc9e2ce9b49a3fc8cfd6ae"
+      ]
+    },
+    {
+      "label": "both512",
+      "binary_sha256": "b16662cf5acee98c700eb1765ace9b2af9d63ddacca93d1af75ab74672d41738",
+      "command": [
+        "taskset",
+        "-c",
+        "0-3",
+        "RUN_DIR/ling-htp-card-bench",
+        "MODEL.gguf",
+        "both512",
+        "RUNTIME_DIR"
+      ],
+      "returncode": 0,
+      "process_s": 57.938466700999925,
+      "load_before": "3.76",
+      "times": [
+        {
+          "phase": "pp512",
+          "repeat": 0,
+          "external_tps": 54.99078271619589,
+          "internal": [
+            "ns=9310621097",
+            "tps=54.990961"
+          ]
+        },
+        {
+          "phase": "pp512",
+          "repeat": 1,
+          "external_tps": 56.797825074785614,
+          "internal": [
+            "ns=9014549990",
+            "tps=56.797067"
+          ]
+        },
+        {
+          "phase": "pp512",
+          "repeat": 2,
+          "external_tps": 63.14435465548522,
+          "internal": [
+            "ns=8108299256",
+            "tps=63.145178"
+          ]
+        },
+        {
+          "phase": "pp512",
+          "repeat": 3,
+          "external_tps": 63.088204810551595,
+          "internal": [
+            "ns=8115579344",
+            "tps=63.088534"
+          ]
+        },
+        {
+          "phase": "tg128",
+          "repeat": 0,
+          "external_tps": 24.551083349840628,
+          "internal": [
+            "ns=5213527396",
+            "tps=24.551516"
+          ]
+        },
+        {
+          "phase": "tg128",
+          "repeat": 1,
+          "external_tps": 25.783476388550756,
+          "internal": [
+            "ns=4963466026",
+            "tps=25.788431"
+          ]
+        },
+        {
+          "phase": "tg128",
+          "repeat": 2,
+          "external_tps": 25.780938769907674,
+          "internal": [
+            "ns=4964490609",
+            "tps=25.783108"
+          ]
+        },
+        {
+          "phase": "tg128",
+          "repeat": 3,
+          "external_tps": 24.893369131774392,
+          "internal": [
+            "ns=5141618734",
+            "tps=24.894884"
+          ]
+        }
+      ],
+      "major_faults": 50,
+      "rss_kib": 5769540,
+      "min_available_kib": 6740348,
+      "low_guard": [],
+      "setup": [
+        "SETUP mode=both512 fast_open_ns=39675391 head_ns=1085760834 prefill=.{ .upload_ns = 997430028, .tensors = 205, .expert_layers = 0, .used_bytes = 440967168, .budget_bytes = 2936012800 }"
+      ],
+      "checks": [
+        "CHECK pp512 0 id=220 logits=13fd6f7f9a23c9b19f249c6349a78a169fbb1029854ec7d88232cee772af5206",
+        "CHECK pp512 1 id=220 logits=13fd6f7f9a23c9b19f249c6349a78a169fbb1029854ec7d88232cee772af5206",
+        "CHECK pp512 2 id=220 logits=13fd6f7f9a23c9b19f249c6349a78a169fbb1029854ec7d88232cee772af5206",
+        "CHECK pp512 3 id=220 logits=13fd6f7f9a23c9b19f249c6349a78a169fbb1029854ec7d88232cee772af5206",
+        "CHECK tg128 0 id=220 logits=e81795060c8f82d6877ff1d017eec12fad573e20ab770da5f48910ad6fca8d5a",
+        "CHECK tg128 1 id=220 logits=e81795060c8f82d6877ff1d017eec12fad573e20ab770da5f48910ad6fca8d5a",
+        "CHECK tg128 2 id=220 logits=e81795060c8f82d6877ff1d017eec12fad573e20ab770da5f48910ad6fca8d5a",
+        "CHECK tg128 3 id=220 logits=e81795060c8f82d6877ff1d017eec12fad573e20ab770da5f48910ad6fca8d5a"
+      ]
+    },
+    {
+      "label": "ids-cpu8",
+      "binary_sha256": "b3964350a2294c13e51aca02ddd17f6bfcbcdc148af3086f5ebc206e455e2211",
+      "command": [
+        "taskset",
+        "-c",
+        "0-3",
+        "RUN_DIR/ling-cpu-decode",
+        "--fast",
+        "MODEL.gguf",
+        "157151,90827,157152,14136,5381,6350,928,156895,157151,39,116171,157152,102141,1099,11028,7912,11,3212,527,3212,11,296,482,3390,810,8025,4614,13,156895,157151,8469,7342,5468,157152,198,156903,156904",
+        "32",
+        "4"
+      ],
+      "returncode": 0,
+      "process_s": 3.1233965549999994,
+      "load_before": "3.78",
+      "times": [],
+      "major_faults": 180,
+      "rss_kib": 3338992,
+      "min_available_kib": 9167240,
+      "low_guard": [],
+      "setup": [],
+      "checks": []
+    },
+    {
+      "label": "ids-prefill512",
+      "binary_sha256": "b3964350a2294c13e51aca02ddd17f6bfcbcdc148af3086f5ebc206e455e2211",
+      "command": [
+        "taskset",
+        "-c",
+        "0-3",
+        "RUN_DIR/ling-cpu-decode",
+        "--fast",
+        "--chunk=512",
+        "--htp-prefill=RUNTIME_DIR",
+        "MODEL.gguf",
+        "157151,90827,157152,14136,5381,6350,928,156895,157151,39,116171,157152,102141,1099,11028,7912,11,3212,527,3212,11,296,482,3390,810,8025,4614,13,156895,157151,8469,7342,5468,157152,198,156903,156904",
+        "32",
+        "4"
+      ],
+      "returncode": 0,
+      "process_s": 3.662919227999737,
+      "load_before": "3.78",
+      "times": [],
+      "major_faults": 8,
+      "rss_kib": 3324856,
+      "min_available_kib": 8589312,
+      "low_guard": [],
+      "setup": [],
+      "checks": []
+    }
+  ],
+  "complete": true
+}

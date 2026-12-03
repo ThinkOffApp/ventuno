@@ -1,0 +1,4 @@
+model opened in 0.06 s, 4 threads, fast, chunk=8
+prefill 37 tokens in 1.38 s (26.89 tokens/s)
+generated: 56890 7912 1352 259 6559 23323 1829 14547 268 2599 10448 11 14348 1352 81910 301 48216 13 5177 341 259 10313 16219 300 1099 11028 7912 25 198 198 16 13
+decode 32 tokens in 1.47 s (21.81 tokens/s), finish length

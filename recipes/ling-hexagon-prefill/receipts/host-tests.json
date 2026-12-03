@@ -1,0 +1,8 @@
+{
+  "command": "zig build test-ling-cpu-host --summary all",
+  "exit_code": 0,
+  "steps_succeeded": 5,
+  "tests_passed": 88,
+  "tests_total": 88,
+  "scope": "host tests only; no DSP runtime execution"
+}

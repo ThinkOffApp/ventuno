@@ -1,0 +1,15 @@
+HEAD is now at f7317a227 changelog: #6041 under Unreleased
+Applying: ling cpu: add opt-in --fast SDOT mode (v2: sampled cache check, faster one-row and leftover-row tiles)
+Applying: ling: opt-in Hexagon HTP0 output-head offload atop fast CPU decode (experimental, not for PR)
+Applying: ling: add single-layer Hexagon HTP0 vs batched CPU prefill benchmark (M=37, M=512)
+Applying: ling: allow up to 64-row prompt prefill chunks with byte-exact parity against 8-row chunks
+Applying: ling: add opt-in Hexagon HTP0 dense prompt prefill offload (experimental, not for PR)
+Applying: ling: size Hexagon ggml contexts from runtime tensor and graph overheads
+Applying: ling: allow up to 512-row prompt prefill chunks with byte-exact parity against 8-row chunks
+Applying: ling: offload contiguous MoE expert layers 1..K to Hexagon HTP0 via MUL_MAT_ID with ION budget cap
+Applying: ling: release raw GGUF pages after HTP upload and reuse single expert output buffer
+Applying: ling: add --smaps RSS print per mapped file at setup, prefill, and decode (diagnostic)
+Applying: ling: document tested HTP expert-layer range and add per-phase major faults to --smaps
+Applying: ling: note ~5.4 GiB resident reference server and warm-up qualifier in HTP range note
+Applying: ling: adapt Hexagon tools to current fast mode (Cache.Verify argument, repack cache suffix from the cache module)
+Applying: ling: add the 21 Nov Hexagon card bench harness with its own build step (measurement tool, not a server mode)

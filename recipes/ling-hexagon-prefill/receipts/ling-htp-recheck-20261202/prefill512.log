@@ -1,0 +1,38 @@
+ggml_opencl: platform IDs not available.
+ggml-hex: Loading driver libcdsprpc.so
+ggml-hex: FASTRPC_GET_DOMAINS query failed (0x6c), using static CDSP domains
+ggml-hex: Hexagon backend (experimental) : allocating new registry : ndev 1
+ggml-hex: Hexagon Arch version v75, DMA64 disabled
+ggml-hex: device 0: HTP0 (phys=0, virt=0, domain=cdsp:3)
+load_backend: failed to find ggml_backend_init in RUNTIME_DIR/libggml-hexagon.so
+ggml-hex: geniex: power mode set to burst (applies to sessions created from now on)
+ggml-hex: HTP0 allocating new session : domain 3 phys-idx 0 virt-idx 0
+ggml-hex: HTP0 hwinfo: threads 4, hvx 4, hmx 1, vtcm 8 MB
+ggml-hex: HTP0 new session : session-id 0 domain-id 3 uri file:///libggml-htp-v75.so?htp_iface_skel_handle_invoke&_modver=1.0&_dom=cdsp&_session=0 handle 0x2c0bef40
+ggml-hex: HTP0 op batching: n-bufs 16 n-tensors 8192 n-ops 1280 vmem 3344539648
+ggml-hex: HTP0 power mode: burst
+SETUP mode=prefill512 fast_open_ns=10454666875 head_ns=null prefill=.{ .upload_ns = 1352125304, .tensors = 205, .expert_layers = 0, .used_bytes = 440967168, .budget_bytes = 2936012800 }
+BEGIN pp512 0
+END pp512 0 ns=9837107617 tps=52.047819
+CHECK pp512 0 id=220 logits=2d756407a1c6f9abe925c044ecaacf9a4e778e192c6047573aa76f09a9fe42ac
+BEGIN pp512 1
+END pp512 1 ns=9585775416 tps=53.412476
+CHECK pp512 1 id=220 logits=2d756407a1c6f9abe925c044ecaacf9a4e778e192c6047573aa76f09a9fe42ac
+BEGIN pp512 2
+END pp512 2 ns=8626894964 tps=59.349279
+CHECK pp512 2 id=220 logits=2d756407a1c6f9abe925c044ecaacf9a4e778e192c6047573aa76f09a9fe42ac
+BEGIN pp512 3
+END pp512 3 ns=8677814524 tps=59.001031
+CHECK pp512 3 id=220 logits=2d756407a1c6f9abe925c044ecaacf9a4e778e192c6047573aa76f09a9fe42ac
+BEGIN tg128 0
+END tg128 0 ns=5532194619 tps=23.137292
+CHECK tg128 0 id=220 logits=f7162cb2e503af226fb8b21491a76e5618f38d193cdc9e2ce9b49a3fc8cfd6ae
+BEGIN tg128 1
+END tg128 1 ns=5509859303 tps=23.231083
+CHECK tg128 1 id=220 logits=f7162cb2e503af226fb8b21491a76e5618f38d193cdc9e2ce9b49a3fc8cfd6ae
+BEGIN tg128 2
+END tg128 2 ns=5501572022 tps=23.266077
+CHECK tg128 2 id=220 logits=f7162cb2e503af226fb8b21491a76e5618f38d193cdc9e2ce9b49a3fc8cfd6ae
+BEGIN tg128 3
+END tg128 3 ns=5518852584 tps=23.193227
+CHECK tg128 3 id=220 logits=f7162cb2e503af226fb8b21491a76e5618f38d193cdc9e2ce9b49a3fc8cfd6ae

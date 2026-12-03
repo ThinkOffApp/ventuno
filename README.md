@@ -40,6 +40,14 @@ for reviewing our work on it.
   above is not a TensorFold figure. It is published here as a one-patch recipe on TensorFold, with its receipts:
   [`recipes/ling-fast-mode/`](recipes/ling-fast-mode/). Its v2 (faster start-up, same output as v1) has not been
   timed on the whole model on this board yet; the 38.4 / 21.2 figures are v1's.
+- **Hexagon prompt prefill, an experiment.** A second recipe,
+  [`recipes/ling-hexagon-prefill/`](recipes/ling-hexagon-prefill/), runs the dense part of prompt reading on the
+  Hexagon NPU through ggml-hexagon. On a 512-token prompt it read 62.9 tokens a second against 43.6 for the CPU
+  control in the same session (2 December 2026, one board, modes run one after the other). Decoding is not faster,
+  prompts under 32 tokens gain nothing, and the output is not the CPU mode's: in our check the first 14 of 32
+  generated tokens matched. It is a command-line experiment outside TensorFold, not a TensorFold mode, and separate
+  from the upstream Hexagon work by tgerighty
+  ([ashhart/TensorFold#5275](https://github.com/ashhart/TensorFold/issues/5275)).
 - **Status.** The exact ARM CPU decoder is in TensorFold since
   [1.3.5](https://github.com/ashhart/TensorFold/releases/tag/v1.3.5) (merged as
   [ashhart/TensorFold#4266](https://github.com/ashhart/TensorFold/pull/4266)). Build and run steps are in TensorFold's

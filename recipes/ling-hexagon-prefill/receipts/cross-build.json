@@ -1,0 +1,12 @@
+{
+  "compiler": "0.17.0",
+  "command": "zig build tf-ling-cpu-decode tf-ling-htp-card-bench -Dtarget=aarch64-linux-gnu -Dcpu=baseline+dotprod+sha2 --summary all",
+  "exit_code": 0,
+  "steps_succeeded": 6,
+  "tree": "de97cd387eb2e67d11493eb06294ff662a11a038",
+  "binaries": {
+    "ling-cpu-decode": "e3b83656234a479fd2741accaacf4cf069cfa5426fb07dbeff1c3d96ddc2a07b",
+    "ling-htp-card-bench": "c209f22410636f91630045ed4ff221f7196dfefc47ef235b4e8e3adf7c7f82df"
+  },
+  "binary_hash_note": "Hashes are specific to the build directory: the same tree built with the same command in a second checkout gave different hashes, and the binaries embed the build path. Do not expect a rebuild elsewhere to reproduce them."
+}
