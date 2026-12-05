@@ -19,6 +19,40 @@ Source: `receipts/ling-htp-current-20261202/receipt.json`, records `cpu8` and `p
 
 A previous binary's same-day recheck is preserved separately in `receipts/ling-htp-recheck-20261202/`; do not combine its numbers or binary hashes with the current-build results. The `both512` record additionally enables the output head; it is preserved as evidence but is not this recipe's recommended mode.
 
+## Experimental batched multi-stream server (5 December 2026)
+
+**Approximate output (Hexagon prompt), local experimental server, not an official TensorFold mode.** A single-process HTTP server (`ling-htp-serve`, patch `patches/0002-ling-batched-decode-htp-serve.mbox`; the measured board binary was built from source commit `09efe5392` atop `c35d99169`, and applying 0001 then 0002 to `BASE_COMMIT` gives exactly that source tree) adds batched multi-stream CPU decode (`decodeBatch`, verified byte-exact against serial `Session.step` across 4 streams in `zig build test-ling-cpu-host`) paired with Hexagon HTP0 512-token dense prompt prefill on the four fast cores (`0-3`, serialized per phase with `--serialize-pd`). Running prefill's CPU MoE layers on the four little cores (`4-7`) throttled prefill to 9.6 tok/s, so keeping both HTP0 prefill and batched CPU decode on the four fast cores was the fastest layout.
+
+Measured 5 December 2026 on VENTUNO Q (`Ling-3.0-tiny-Q4_K_M.gguf`, 512-token prompt + 64 free-running greedy tokens per stream, warm-up excluded, existing board services left running). Source receipt: `receipts/ling-htp-serve-20261205/results.json`.
+
+| Mode & concurrent streams | Prompt read tok/s (vs 2 Dec CPU 43.6) | Batched decode, est. tok/s (vs 2 Dec HTP 23.6*) | Total tok/s P+D (vs CPU batched) | CPU-only batched total tok/s | Wall time (s) |
+|---|---:|---:|---:|---:|---:|
+| 2 Dec CLI baseline (1 stream) | 43.6 CPU / 62.9 HTP | 23.7 CPU / 23.6 HTP* | -- | -- | -- |
+| Batched HTP server, 1 stream | 54.4 (+24.8%) | 21.3 (-9.7%) | 46.5 (+20.9%) | 38.5 | 12.4 |
+| Batched HTP server, 2 streams | 61.8 (+41.7%) | 26.3 (+11.4%) | 53.9 (+35.7%) | 39.7 | 21.4 |
+| Batched HTP server, 4 streams | 61.4 (+40.8%) | 29.1 (+23.3%) | 54.9 (+34.9%) | 40.7 | 42.0 |
+| Batched HTP server, 8 streams | 61.0 (+39.9%) | 31.5 (+33.5%) | 55.5 (+35.6%) | 40.9 | 83.1 |
+
+- **Decode is estimated:** wall time minus the summed prompt time, not a separate decode timer.
+- **Decode scaling:** against the 1-stream free-running server decode (21.3 tok/s), batched CPU decode scales +23.5% (2 streams), +36.6% (4 streams), and +47.9% (8 streams). Against the 2 December CLI fixed-input decode (23.6 tok/s), 8-stream batched decode is +33.5%.
+- **Multi-process comparison:** at 4 concurrent streams, single-process batching reaches 54.9 tok/s (42.0 s) vs 11.6 tok/s (234.6 s) for 4 separate HTP processes (~4.7x throughput, eliminating CPU thread contention).
+- **Greedy parity (approximation visible):** on the 512-token prompt (64 generated tokens, 1 stream), CPU-only and Hexagon shared 4 of 64 exact tokens (`first_diff_idx = 2`). First 16 token IDs:
+  - CPU: `[220, 1400, 561, 3267, 22131, 220, 297, 3793, 268, 11899, 300, 3507, 11, 198, 457, 6765]`
+  - HTP: `[220, 1400, 301, 1671, 880, 901, 560, 10761, 268, 2056, 3817, 268, 1853, 5206, 198, 457]`
+- **10-question real-prompt check (`receipts/ling-htp-serve-20261205/qa10.json`):** 10 diverse questions (math, coding, science, history, logic, hardware, summarization; 36 to 67 prompt tokens each so HTP0 ran on every prompt; 64 greedy tokens generated, no EOS stop). Result: 4/10 were 64/64 bit-identical (`math_1`, `science_1`, `science_2`, `history_1`), 1/10 (`summary_1`) was 47/47 identical through `<|role_end|><|endoftext|>`, 4/10 (`code_1` 63/64, `logic_1` 57/64, `math_2` 40/64, `code_2` 36/64) had minor phrasing differences, and 1/10 (`hw_1`, 4/64) rephrased cleanly from token 4. Every answer is cut off at 64 tokens, so most are unfinished; none were broken in either mode. This shows no quality regression on these prompts and does not establish higher quality than CPU.
+- **Build and run** (after `git am` of 0001 as below, also apply `git am "$RECIPE/patches/0002-ling-batched-decode-htp-serve.mbox"`; the server binary built here is not separately runtime-qualified):
+  ```sh
+  zig build tf-ling-htp-serve -Dtarget=aarch64-linux-gnu -Dcpu=baseline+dotprod+sha2
+  export LD_LIBRARY_PATH="$RUNTIME_DIR:$RUNTIME_PARENT${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  # Hexagon HTP0 prefill + batched CPU decode on fast cores
+  ./ling-htp-serve --port=8099 --fast --max-batch=8 --max-ctx=2048 \
+    --htp-prefill="$RUNTIME_DIR" --htp-min-rows=32 --chunk=512 \
+    --decode-cores=0,1,2,3 --prefill-cores=0,1,2,3 --serialize-pd "$MODEL"
+  # CPU-only batched baseline
+  ./ling-htp-serve --port=8099 --fast --max-batch=8 --max-ctx=2048 \
+    --chunk=64 --decode-cores=0,1,2,3 --prefill-cores=0,1,2,3 --serialize-pd "$MODEL"
+  ```
+
 ## Source and dependencies
 
 - Base: [ashhart/TensorFold](https://github.com/ashhart/TensorFold), commit `f7317a22747bd1eac009d31ea8c76d03f6cd5efc`, also recorded in `BASE_COMMIT`.

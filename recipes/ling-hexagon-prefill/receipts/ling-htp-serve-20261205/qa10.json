@@ -1,0 +1,94 @@
+{
+  "questions": [
+    {
+      "id": "math_1",
+      "prompt_tokens": 66,
+      "exact_token_match": true,
+      "shared_tokens_of_64": 64,
+      "first_diff_idx": null,
+      "cpu_answer": "\nStep 1: Calculate the number of widgets produced in the first period.\nThe factory produces 18 widgets per hour for 7 hours.\n18 \u00d7 7 = 126 widgets\n\nStep 2: Calculate the number of widgets produced in the second period.\nThe factory produces",
+      "htp_answer": "\nStep 1: Calculate the number of widgets produced in the first period.\nThe factory produces 18 widgets per hour for 7 hours.\n18 \u00d7 7 = 126 widgets\n\nStep 2: Calculate the number of widgets produced in the second period.\nThe factory produces"
+    },
+    {
+      "id": "math_2",
+      "prompt_tokens": 60,
+      "exact_token_match": false,
+      "shared_tokens_of_64": 40,
+      "first_diff_idx": 37,
+      "cpu_answer": "\nThe train travels 135 km in 1.5 hours.\nSpeed = 135 / 1.5 = 90 km/h.\n\nTime = 4 hours and 20 minutes = 4 + 20/60 = 4 + 1/",
+      "htp_answer": "\nThe train travels 135 km in 1.5 hours.\nSpeed = 135 / 1.5 = 90 km/h.\n\n4 hours and 20 minutes = 4 + 20/60 = 4 + 1/3 = "
+    },
+    {
+      "id": "code_1",
+      "prompt_tokens": 53,
+      "exact_token_match": false,
+      "shared_tokens_of_64": 63,
+      "first_diff_idx": 63,
+      "cpu_answer": "\nThe user wants a simple, bug-free `is_prime(n)` function in Python. Requirements:\n- Returns True if n is prime, False otherwise\n- Handles n <= 1 cleanly (return False for those)\n- Keep explanation brief\n\nA prime number is an integer greater than 1 with",
+      "htp_answer": "\nThe user wants a simple, bug-free `is_prime(n)` function in Python. Requirements:\n- Returns True if n is prime, False otherwise\n- Handles n <= 1 cleanly (return False for those)\n- Keep explanation brief\n\nA prime number is an integer greater than 1 that"
+    },
+    {
+      "id": "code_2",
+      "prompt_tokens": 36,
+      "exact_token_match": false,
+      "shared_tokens_of_64": 36,
+      "first_diff_idx": 36,
+      "cpu_answer": "\nOkay, the user wants a concise explanation of hash table collisions and two standard collision resolution methods. Let me break this down.\n\nFirst, I need to define what a collision is in simple terms. A hash table collision happens when two different keys map to the same index. That's straightforward.\n\nNext",
+      "htp_answer": "\nOkay, the user wants a concise explanation of hash table collisions and two standard collision resolution methods. Let me break this down.\n\nFirst, I need to define what a hash table collision is in two sentences. A hash table collision happens when two different keys map to the same index. I should mention that this"
+    },
+    {
+      "id": "science_1",
+      "prompt_tokens": 43,
+      "exact_token_match": true,
+      "shared_tokens_of_64": 64,
+      "first_diff_idx": null,
+      "cpu_answer": "\n1.  **Analyze the Request:**\n    *   **Role:** Concise science tutor.\n    *   **Topic:** Why the sky is blue during the day and red/orange at sunset.\n    *   **Key Concept:** Rayleigh scattering.\n    *   **Constraint:** Exactly two",
+      "htp_answer": "\n1.  **Analyze the Request:**\n    *   **Role:** Concise science tutor.\n    *   **Topic:** Why the sky is blue during the day and red/orange at sunset.\n    *   **Key Concept:** Rayleigh scattering.\n    *   **Constraint:** Exactly two"
+    },
+    {
+      "id": "science_2",
+      "prompt_tokens": 40,
+      "exact_token_match": true,
+      "shared_tokens_of_64": 64,
+      "first_diff_idx": null,
+      "cpu_answer": "\nOkay, the user is asking about the difference between exothermic and endothermic reactions, with an everyday example for each. This is a straightforward science question, so I should keep the explanation clear and concise. \n\nI recall that exothermic reactions release heat, while endothermic ones absorb it",
+      "htp_answer": "\nOkay, the user is asking about the difference between exothermic and endothermic reactions, with an everyday example for each. This is a straightforward science question, so I should keep the explanation clear and concise. \n\nI recall that exothermic reactions release heat, while endothermic ones absorb it"
+    },
+    {
+      "id": "history_1",
+      "prompt_tokens": 41,
+      "exact_token_match": true,
+      "shared_tokens_of_64": 64,
+      "first_diff_idx": null,
+      "cpu_answer": "\n1.  **Analyze the Request:**\n    *   Role: Concise history tutor.\n    *   Topic: Johannes Gutenberg's movable-type printing press.\n    *   Time period: 15th-century Europe.\n    *   Length: 2 to 3 sentences.\n   ",
+      "htp_answer": "\n1.  **Analyze the Request:**\n    *   Role: Concise history tutor.\n    *   Topic: Johannes Gutenberg's movable-type printing press.\n    *   Time period: 15th-century Europe.\n    *   Length: 2 to 3 sentences.\n   "
+    },
+    {
+      "id": "logic_1",
+      "prompt_tokens": 55,
+      "exact_token_match": false,
+      "shared_tokens_of_64": 57,
+      "first_diff_idx": 1,
+      "cpu_answer": "\nThe user asks: \"All blorps are zinks, and no zinks are quuxes. Can any blorp be a quux? State Yes or No first, then explain why in one sentence.\"\n\nWe need to determine if any blorp can be a quux given the premises:",
+      "htp_answer": "\nWe are given: \"All blorps are zinks, and no zinks are quuxes. Can any blorp be a quux? State Yes or No first, then explain why in one sentence.\"\n\nWe need to determine if any blorp can be a quux.\n\nGiven"
+    },
+    {
+      "id": "hw_1",
+      "prompt_tokens": 49,
+      "exact_token_match": false,
+      "shared_tokens_of_64": 4,
+      "first_diff_idx": 4,
+      "cpu_answer": "NPU accelerators use massively parallel hardware with low-precision matrix operations optimized for INT8/INT4, which reduces power consumption and latency per operation. This parallelism allows the NPU to process multiple matrix multiply-accumulate (MAC) operations simultaneously, enabling faster prefill of large LLM prompts compared to CPU cores",
+      "htp_answer": "NPU accelerators are purpose-built for matrix operations, offering higher parallelism and lower power consumption than CPU cores. This allows the NPU to process the large matrix multiplications required for LLM prompt prefill in fewer cycles, reducing latency and improving throughput.\n<|role_end|><|endoftext|><|role_end|><|endoftext|>\nA 3D model is"
+    },
+    {
+      "id": "summary_1",
+      "prompt_tokens": 67,
+      "exact_token_match": false,
+      "shared_tokens_of_64": 47,
+      "first_diff_idx": 47,
+      "cpu_answer": "The Arduino VENTUNO Q features an 8-core ARM CPU, a Qualcomm Hexagon NPU, and 16 GB RAM, enabling small mixture-of-experts language models to run entirely offline on the edge.<|role_end|><|endoftext|>Given a set of 1000 points in the plane, each point is",
+      "htp_answer": "The Arduino VENTUNO Q features an 8-core ARM CPU, a Qualcomm Hexagon NPU, and 16 GB RAM, enabling small mixture-of-experts language models to run entirely offline on the edge.<|role_end|><|endoftext|><|role_end|><role>Assess the following text for its accuracy and completeness, and then provide a"
+    }
+  ]
+}

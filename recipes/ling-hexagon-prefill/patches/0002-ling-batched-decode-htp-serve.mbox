@@ -1,0 +1,1129 @@
+From b31834b813e19f3505a89659a34ea7b391f5e114 Mon Sep 17 00:00:00 2001
+From: ThinkOffApp <233579950+ThinkOffApp@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 19:41:25 +0200
+Subject: [PATCH] ling: batched multi-stream CPU decode and Hexagon prefill
+ HTTP server (ling-htp-serve)
+
+Adds decodeBatch (checked byte-exact against serial Session.step across
+4 streams in test-ling-cpu-host) and a single-process HTTP server that
+reads prompts on Hexagon HTP0 and decodes all streams in one CPU batch.
+---
+ zig/build/ling_host.zig                    |  10 +-
+ zig/src/families/ling/cpu.zig              |   3 +
+ zig/src/families/ling/cpu_forward.zig      | 120 +++++
+ zig/src/families/ling/cpu_forward_test.zig |  54 ++
+ zig/src/families/ling/cpu_gguf.zig         | 216 ++++++++
+ zig/src/families/ling/cpu_gguf_pool.zig    |  22 +
+ zig/tests/ling_htp_card_bench.zig          |   2 +-
+ zig/tests/ling_htp_serve.zig               | 591 +++++++++++++++++++++
+ 8 files changed, 1016 insertions(+), 2 deletions(-)
+ create mode 100644 zig/tests/ling_htp_serve.zig
+
+diff --git a/zig/build/ling_host.zig b/zig/build/ling_host.zig
+index 72b6430fe..4259cc251 100644
+--- a/zig/build/ling_host.zig
++++ b/zig/build/ling_host.zig
+@@ -47,6 +47,14 @@ pub fn tests(b: *std.Build, target: std.Build.ResolvedTarget, test_step: *std.Bu
+         .optimize = .ReleaseSafe,
+         .imports = &.{.{ .name = "ling_cpu", .module = release_cpu }},
+     }) });
+-    b.step("tf-ling-htp-card-bench", "Separate pp512 and tg128 timings for cpu8, head8, cpu512, prefill512 and both512 (Hexagon HTP0 measurement harness)")
++    b.step("tf-ling-htp-card-bench", "Separate pp512 and tg128 timings for cpu8, head8, cpu512, prefill512 and both512 (private Hexagon HTP0 harness)")
+         .dependOn(&b.addInstallArtifact(card_bench, .{}).step);
++    const htp_serve = b.addExecutable(.{ .name = "ling-htp-serve", .root_module = b.createModule(.{
++        .root_source_file = b.path("zig/tests/ling_htp_serve.zig"),
++        .target = target,
++        .optimize = .ReleaseSafe,
++        .imports = &.{.{ .name = "ling_cpu", .module = release_cpu }},
++    }) });
++    b.step("tf-ling-htp-serve", "Batched multi-stream Ling-3.0-tiny server with concurrent Hexagon HTP0 prefill and CPU decode (private)")
++        .dependOn(&b.addInstallArtifact(htp_serve, .{}).step);
+ }
+diff --git a/zig/src/families/ling/cpu.zig b/zig/src/families/ling/cpu.zig
+index 6129bef83..0a86965ed 100644
+--- a/zig/src/families/ling/cpu.zig
++++ b/zig/src/families/ling/cpu.zig
+@@ -8,10 +8,13 @@ pub const gguf_repack8 = @import("cpu_gguf_repack8.zig");
+ pub const gguf_repack_cache = @import("cpu_gguf_repack_cache.zig");
+ pub const htp_bridge = @import("cpu_htp_bridge.zig");
+ pub const htp_prefill = @import("cpu_htp_prefill.zig");
++pub const Config = @import("config.zig").Config;
+ pub const State = @import("cpu_state.zig").State;
+ pub const forward = @import("cpu_forward.zig");
+ /// The exact forward over the published GGUF.
+ pub const Gguf = forward.Forward(gguf.File);
++/// Thread-local worker forward over a pre-warmed GGUF File (supports concurrent PD split).
++pub const WorkerGguf = forward.Forward(gguf.File.WorkerSource);
+ test {
+     _ = rows;
+     _ = step_hash;
+diff --git a/zig/src/families/ling/cpu_forward.zig b/zig/src/families/ling/cpu_forward.zig
+index 769d647b7..e8b633b60 100644
+--- a/zig/src/families/ling/cpu_forward.zig
++++ b/zig/src/families/ling/cpu_forward.zig
+@@ -153,6 +153,83 @@ pub fn Forward(comptime Source: type) type {
+                 return self.linear(p, "dense.weight", y, c.mla_heads * 128, c.hidden, true);
+             }
+ 
++            fn kdaForwardBatch(self: Run, x: []const f32, p: []const u8, layer: usize, states: []*State) ![]f32 {
++                const c = self.c;
++                const W = c.kda_heads * 128;
++                const q = try self.linear(p, "q_proj.weight", x, c.hidden, W, true);
++                const k = try self.linear(p, "k_proj.weight", x, c.hidden, W, true);
++                const v = try self.linear(p, "v_proj.weight", x, c.hidden, W, true);
++                const proj = try self.alloc(3 * W);
++                for (0..self.count) |t| {
++                    @memcpy(proj[t * 3 * W ..][0..W], q[t * W ..][0..W]);
++                    @memcpy(proj[t * 3 * W + W ..][0..W], k[t * W ..][0..W]);
++                    @memcpy(proj[t * 3 * W + 2 * W ..][0..W], v[t * W ..][0..W]);
++                }
++                const f = try self.linear(p, "f_proj.weight", x, c.hidden, W, true);
++                const b = try self.linear(p, "b_proj.weight", x, c.hidden, c.kda_heads, true);
++                const g = try self.linear(p, "g_proj.weight", x, c.hidden, W, true);
++                const cq = try self.values(p, "q_conv1d.weight", &.{ W, 1, 4 });
++                const ck = try self.values(p, "k_conv1d.weight", &.{ W, 1, 4 });
++                const cv = try self.values(p, "v_conv1d.weight", &.{ W, 1, 4 });
++                const rate = try self.values(p, "A_log", &.{c.kda_heads});
++                const dt = try self.values(p, "dt_bias", &.{W});
++                const on = try self.values(p, "o_norm.weight", &.{128});
++                const y = try self.alloc(W);
++                const shape = kda.Shape{ .heads = c.kda_heads, .lower_bound = c.lower_bound, .stored_rate = true, .eps = c.eps };
++                for (states, 0..) |st, t| {
++                    const st_mat = st.layers[layer].kda.matrix;
++                    const st_hist = st.layers[layer].kda.history;
++                    const yt = y[t * W ..][0..W];
++                    const pt = proj[t * 3 * W ..][0 .. 3 * W];
++                    const ft = f[t * W ..][0..W];
++                    const bt = b[t * c.kda_heads ..][0..c.kda_heads];
++                    const gt = g[t * W ..][0..W];
++                    if (self.isFast()) {
++                        if (comptime @hasDecl(Source, "workers")) if (self.threads > 1) {
++                            try kda_fast.mixStateOnPool(try self.source.workers(self.threads), yt, st_mat, pt, ft, bt, gt, cq, ck, cv, rate, dt, on, shape, 1, st_hist);
++                            continue;
++                        };
++                        try kda_fast.mixState(yt, st_mat, pt, ft, bt, gt, cq, ck, cv, rate, dt, on, shape, 1, st_hist);
++                    } else if (comptime @hasDecl(Source, "workers")) {
++                        if (self.threads > 1) try kda.mixStateOnPool(try self.source.workers(self.threads), yt, st_mat, pt, ft, bt, gt, cq, ck, cv, rate, dt, on, shape, 1, st_hist) else try kda.mixState(yt, st_mat, pt, ft, bt, gt, cq, ck, cv, rate, dt, on, shape, 1, st_hist);
++                    } else {
++                        try kda.mixState(yt, st_mat, pt, ft, bt, gt, cq, ck, cv, rate, dt, on, shape, 1, st_hist);
++                    }
++                }
++                return self.linear(p, "o_proj.weight", y, W, c.hidden, true);
++            }
++
++            fn mlaForwardBatch(self: Run, x: []const f32, p: []const u8, layer: usize, states: []*State) ![]f32 {
++                const c = self.c;
++                const qa = try self.linear(p, "q_a_proj.weight", x, c.hidden, c.q_lora, true);
++                const qn = try self.norm(qa, p, "q_a_layernorm.weight", c.q_lora);
++                const q = try self.linear(p, "q_b_proj.weight", qn, c.q_lora, c.mla_heads * 192, true);
++                const kv = try self.linear(p, "kv_a_proj_with_mqa.weight", x, c.hidden, 576, true);
++                const g = try self.linear(p, "g_proj.weight", x, c.hidden, c.mla_heads, true);
++                const w = try self.values(p, "kv_a_layernorm.weight", &.{512});
++                const b = try self.values(p, "kv_b_proj.weight", &.{ c.mla_heads * 256, 512 });
++                const y = try self.alloc(c.mla_heads * 128);
++                const shape = mla.Shape{ .heads = c.mla_heads, .eps = c.eps, .theta = c.rope_theta };
++                const qw = c.mla_heads * 192;
++                const yw = c.mla_heads * 128;
++                for (states, 0..) |st, t| {
++                    const yt = y[t * yw ..][0..yw];
++                    const qt = q[t * qw ..][0..qw];
++                    const kvt = kv[t * 576 ..][0..576];
++                    const gt = g[t * c.mla_heads ..][0..c.mla_heads];
++                    if (self.isFast()) {
++                        if (comptime @hasDecl(Source, "workers")) if (self.threads > 1) {
++                            try mla_fast.appendOnPool(try self.source.workers(self.threads), self.a, yt, qt, kvt, w, b, gt, shape, 1, &st.layers[layer].mla);
++                            continue;
++                        };
++                        try mla_fast.append(self.a, yt, qt, kvt, w, b, gt, shape, 1, &st.layers[layer].mla);
++                    } else {
++                        try mla.append(self.a, yt, qt, kvt, w, b, gt, shape, 1, &st.layers[layer].mla);
++                    }
++                }
++                return self.linear(p, "dense.weight", y, yw, c.hidden, true);
++            }
++
+             fn moe(self: Run, x: []const f32, p: []const u8, layer: usize, picks: []u32) ![]f32 {
+                 const c = self.c;
+                 const scores = try self.linear(p, "gate.weight", x, c.hidden, c.experts, false);
+@@ -276,6 +353,49 @@ pub fn Forward(comptime Source: type) type {
+             }
+         }
+ 
++        /// Batched 1-token-per-stream decode across 1..8 independent active streams; weights are read once per step.
++        pub fn decodeBatch(
++            work_a: std.mem.Allocator,
++            source: *Source,
++            c: *const config.Config,
++            ids: []const u32,
++            states: []*State,
++            threads: usize,
++            logits: []f32,
++            picks: []u32,
++        ) !void {
++            if (ids.len == 0 or ids.len > 8 or ids.len != states.len) return error.CpuRows;
++            if (threads == 0 or threads > 8) return error.CpuThreadCount;
++            if (logits.len != ids.len * c.vocab) return error.CpuRows;
++            if (picks.len != (c.layers - c.dense_layers) * ids.len * c.topk) return error.CpuRows;
++            for (states, ids) |st, id| {
++                if (st.poisoned) return error.CpuPoisonedState;
++                if (st.position >= st.capacity) return error.CpuContextCapacity;
++                if (id >= c.vocab) return error.InvalidToken;
++            }
++            errdefer for (states) |st| {
++                st.poisoned = true;
++            };
++            const r = Run{ .a = work_a, .source = source, .c = c, .threads = threads, .count = ids.len, .state = null };
++            const x = try r.alloc(c.hidden);
++            try source.embed(ids, x);
++            for (0..c.layers) |i| {
++                const p = try std.fmt.allocPrint(r.a, "model.layers.{d}.", .{i});
++                const h = try r.norm(x, p, "input_layernorm.weight", c.hidden);
++                const att = try r.name(p, "attention.");
++                const d = if (c.kind(@intCast(i)) == .kda) try r.kdaForwardBatch(h, att, i, states) else try r.mlaForwardBatch(h, att, i, states);
++                for (x, d) |*v, z| v.* = op.round(v.* + z);
++                const n = try r.norm(x, p, "post_attention_layernorm.weight", c.hidden);
++                const m = try r.name(p, "mlp.");
++                const y = if (i < c.dense_layers) try r.mlp(n, m, c.dense_inter, 0) else try r.moe(n, m, i, picks[(i - c.dense_layers) * ids.len * c.topk ..][0 .. ids.len * c.topk]);
++                for (x, y) |*v, z| v.* = op.round(v.* + z);
++            }
++            const final = try r.norm(x, "model.", "norm.weight", c.hidden);
++            try r.linearInto("", "lm_head.weight", final, logits, c.hidden, c.vocab, false);
++            for (logits) |v| if (!std.math.isFinite(v)) return error.NonfiniteCpuLogits;
++            for (states) |st| st.position += 1;
++        }
++
+         /// One to 512 rows through every layer; without a state each call starts from position 0.
+         pub fn run(a: std.mem.Allocator, source: *Source, c: *const config.Config, ids: []const u32, threads: usize, state: ?*State, scratch: ?*std.heap.ArenaAllocator) !Result {
+             if (ids.len == 0 or ids.len > 512) return error.CpuRows;
+diff --git a/zig/src/families/ling/cpu_forward_test.zig b/zig/src/families/ling/cpu_forward_test.zig
+index 6ec6229b8..3f3fe8699 100644
+--- a/zig/src/families/ling/cpu_forward_test.zig
++++ b/zig/src/families/ling/cpu_forward_test.zig
+@@ -322,3 +322,57 @@ test "large 512-row prefill chunk matches 8-row chunks byte for byte on state an
+     const d512 = try s512.step(&.{19});
+     try std.testing.expectEqualSlices(u8, std.mem.sliceAsBytes(d8.logits), std.mem.sliceAsBytes(d512.logits));
+ }
++
++test "decodeBatch across 4 independent streams at different positions matches serial Session.step byte for byte" {
++    const a = std.testing.allocator;
++    var source = Synthetic{ .arena = std.heap.ArenaAllocator.init(a), .hidden = 64, .fast_mode = true };
++    defer source.deinit();
++    var c = tiny();
++    c.kda_heads = 2;
++    c.mla_heads = 2;
++
++    var serial: [4]Forward.Session = undefined;
++    var batched: [4]Forward.Session = undefined;
++    for (0..4) |s| {
++        serial[s] = try Forward.Session.init(a, &source, c, 32, 4);
++        batched[s] = try Forward.Session.init(a, &source, c, 32, 4);
++    }
++    defer for (0..4) |s| {
++        serial[s].deinit();
++        batched[s].deinit();
++    };
++
++    const prompts = [4][]const u32{
++        &.{ 1, 2, 3 },
++        &.{ 4, 5, 6, 7, 8 },
++        &.{ 9, 10 },
++        &.{ 11, 12, 13, 14 },
++    };
++    for (0..4) |s| {
++        _ = try serial[s].prefillChunk(prompts[s], false);
++        _ = try batched[s].prefillChunk(prompts[s], false);
++    }
++
++    var scratch = std.heap.ArenaAllocator.init(a);
++    defer scratch.deinit();
++    const logits = try a.alloc(f32, 4 * c.vocab);
++    defer a.free(logits);
++    const picks = try a.alloc(u32, (c.layers - c.dense_layers) * 4 * c.topk);
++    defer a.free(picks);
++
++    var state_ptrs: [4]*@import("cpu_state.zig").State = undefined;
++    for (0..4) |s| state_ptrs[s] = &batched[s].state;
++
++    const next_ids = [2][4]u32{
++        .{ 20, 21, 22, 23 },
++        .{ 24, 25, 26, 27 },
++    };
++    for (next_ids) |step_ids| {
++        _ = scratch.reset(.retain_capacity);
++        try Forward.decodeBatch(scratch.allocator(), &source, &c, &step_ids, &state_ptrs, 4, logits, picks);
++        for (0..4) |s| {
++            const ref = try serial[s].step(&.{step_ids[s]});
++            try std.testing.expectEqualSlices(u8, std.mem.sliceAsBytes(ref.logits), std.mem.sliceAsBytes(logits[s * c.vocab ..][0..c.vocab]));
++        }
++    }
++}
+diff --git a/zig/src/families/ling/cpu_gguf.zig b/zig/src/families/ling/cpu_gguf.zig
+index 9a51fd494..6bfb201e5 100644
+--- a/zig/src/families/ling/cpu_gguf.zig
++++ b/zig/src/families/ling/cpu_gguf.zig
+@@ -359,6 +359,222 @@ pub const File = struct {
+     pub fn embed(f: *const File, ids: []const u32, output: []f32) !void {
+         try @import("cpu_gguf_values.zig").embedding(&f.source.document, ids, output);
+     }
++
++    /// Pre-populates cached_values, joined_mla, and non-repacked tensor validation so concurrent WorkerSource
++    /// views can read weights and small tensors without mutating File's maps.
++    pub fn warmReadOnly(f: *File) !void {
++        const c = try f.config();
++        var scratch = std.heap.ArenaAllocator.init(f.arena.child_allocator);
++        defer scratch.deinit();
++        const sa = scratch.allocator();
++        const W = c.kda_heads * 128;
++        for (0..c.layers) |i| {
++            const p = try std.fmt.allocPrint(sa, "model.layers.{d}.", .{i});
++            _ = try f.values(sa, try std.mem.concat(sa, u8, &.{ p, "input_layernorm.weight" }), &.{c.hidden});
++            _ = try f.values(sa, try std.mem.concat(sa, u8, &.{ p, "post_attention_layernorm.weight" }), &.{c.hidden});
++            const att = try std.mem.concat(sa, u8, &.{ p, "attention." });
++            if (c.kind(@intCast(i)) == .kda) {
++                _ = try f.values(sa, try std.mem.concat(sa, u8, &.{ att, "q_conv1d.weight" }), &.{ W, 1, 4 });
++                _ = try f.values(sa, try std.mem.concat(sa, u8, &.{ att, "k_conv1d.weight" }), &.{ W, 1, 4 });
++                _ = try f.values(sa, try std.mem.concat(sa, u8, &.{ att, "v_conv1d.weight" }), &.{ W, 1, 4 });
++                _ = try f.values(sa, try std.mem.concat(sa, u8, &.{ att, "A_log" }), &.{c.kda_heads});
++                _ = try f.values(sa, try std.mem.concat(sa, u8, &.{ att, "dt_bias" }), &.{W});
++                _ = try f.values(sa, try std.mem.concat(sa, u8, &.{ att, "o_norm.weight" }), &.{128});
++            } else {
++                _ = try f.values(sa, try std.mem.concat(sa, u8, &.{ att, "q_a_layernorm.weight" }), &.{c.q_lora});
++                _ = try f.values(sa, try std.mem.concat(sa, u8, &.{ att, "kv_a_layernorm.weight" }), &.{512});
++                _ = try f.values(sa, try std.mem.concat(sa, u8, &.{ att, "kv_b_proj.weight" }), &.{ c.mla_heads * 256, 512 });
++            }
++            if (i >= c.dense_layers) {
++                _ = try f.values(sa, try std.mem.concat(sa, u8, &.{ p, "mlp.gate.expert_bias" }), &.{c.experts});
++            }
++        }
++        _ = try f.values(sa, "model.norm.weight", &.{c.hidden});
++        // Validate every non-repacked matrix upfront so fastMatrix/matrix never mutate f.validated concurrently.
++        for (f.plan) |name| {
++            if (name.role != .matrix) continue;
++            const t = f.source.document.getTensor(name.source) orelse continue;
++            if (f.fast_mode and f.lookupRepacked(t) != null) continue;
++            try f.validateOnce(name.native, t);
++        }
++    }
++
++    /// Thread-local worker view over a pre-warmed File with its own Pool and opt-in HTP prefill flag.
++    pub const WorkerSource = struct {
++        file: *File,
++        pool: ?*Pool = null,
++        fast_mode: bool = false,
++        allow_htp: bool = false,
++
++        pub fn init(file: *File, pool: ?*Pool, allow_htp: bool) WorkerSource {
++            return .{ .file = file, .pool = pool, .fast_mode = file.fast_mode, .allow_htp = allow_htp };
++        }
++
++        pub fn workers(self: *WorkerSource, threads: usize) !*Pool {
++            if (self.pool) |p| return p;
++            return self.file.workers(threads);
++        }
++
++        pub fn values(self: *WorkerSource, a: std.mem.Allocator, key: []const u8, shape: []const usize) ![]f32 {
++            if (self.file.cached_values.get(key)) |entry| {
++                if (shape.len != entry.rank or !std.mem.eql(usize, shape, entry.shape[0..entry.rank])) return error.BadLingGgufTensorShape;
++                return entry.data;
++            }
++            return self.file.values(a, key, shape);
++        }
++
++        pub fn hasHtpExperts(self: *const WorkerSource, layer: usize, count: usize) bool {
++            if (!self.allow_htp) return false;
++            return self.file.hasHtpExperts(layer, count);
++        }
++
++        pub fn tryProjectExpertsHtp(self: *WorkerSource, layer: usize, ids: []const u32, count: usize, topk: usize, x: []const f32, hidden: usize, inter: usize, limit: f32) !?[]const f32 {
++            if (!self.allow_htp) return null;
++            return self.file.tryProjectExpertsHtp(layer, ids, count, topk, x, hidden, inter, limit);
++        }
++
++        pub fn project(self: *WorkerSource, key: []const u8, input: []const f32, output: []f32, count: usize, width: usize, n: usize, rounded: bool, threads: usize) !void {
++            const f = self.file;
++            if (self.allow_htp and f.fast_mode) {
++                if (f.htp_prefill) |*prefill| {
++                    if (try prefill.tryProject(key, input, output, count, width, n, rounded)) return;
++                }
++            }
++            if (f.fast_mode) {
++                const v = try f.view(key);
++                if (v.tensor.rank != 2 or v.tensor.shape[0] != width or v.tensor.shape[1] != n) return error.BadLingGgufMatrix;
++                if (f.lookupRepacked(v.tensor)) |rep| {
++                    if (threads > 1) return (try self.workers(threads)).projectSdotRepacked(f.arena.child_allocator, rep, v.tensor, input, output, count, rounded);
++                    return gguf_repack8.projectBatch(f.arena.child_allocator, rep, v.tensor, input, output, count, rounded);
++                }
++                if (v.tensor.kind == .q4_k or v.tensor.kind == .q6_k or v.tensor.kind == .q5_0) {
++                    if (threads > 1) return (try self.workers(threads)).projectSdot(f.arena.child_allocator, v.tensor, input, output, count, rounded);
++                    return gguf_sdot.projectBatch(f.arena.child_allocator, v.tensor, input, output, count, rounded);
++                }
++                if (threads > 1) return (try self.workers(threads)).project(v.tensor, input, output, count, rounded);
++                return @import("cpu_gguf_rows.zig").projectValidatedOn(v.tensor, input, output, count, rounded, 1);
++            }
++            const v = try f.view(key);
++            if (v.tensor.rank != 2 or v.tensor.shape[0] != width or v.tensor.shape[1] != n) return error.BadLingGgufMatrix;
++            if (threads > 1) return (try self.workers(threads)).project(v.tensor, input, output, count, rounded);
++            try @import("cpu_gguf_rows.zig").projectValidatedOn(v.tensor, input, output, count, rounded, 1);
++        }
++
++        pub fn projectExperts(self: *WorkerSource, prefix: []const u8, ids: []const u32, x: []const f32, out: []f32, hidden: usize, inter: usize, limit: f32, threads: usize) !void {
++            const f = self.file;
++            if (f.fast_mode) {
++                var list: [16]@import("cpu_gguf_pool.zig").FastExpert = undefined;
++                if (ids.len > list.len or out.len != ids.len * hidden) return error.BadLingGgufMatrix;
++                var acts_buf: [16]gguf_sdot.Activation256 = undefined;
++                const hidden_blocks = hidden / 256;
++                const can_sdot_in = hidden % 256 == 0 and hidden_blocks <= acts_buf.len;
++                const can_sdot_down = inter % 256 == 0 and inter / 256 <= 8;
++                var any_sdot = false;
++                var buf: [128]u8 = undefined;
++                for (ids, 0..) |id, j| {
++                    const gv = try f.view(try std.fmt.bufPrint(&buf, "{s}experts.{d}.gate_proj.weight", .{ prefix, id }));
++                    const uv = try f.view(try std.fmt.bufPrint(&buf, "{s}experts.{d}.up_proj.weight", .{ prefix, id }));
++                    const dv = try f.view(try std.fmt.bufPrint(&buf, "{s}experts.{d}.down_proj.weight", .{ prefix, id }));
++                    const use_g = can_sdot_in and (gv.tensor.kind == .q4_k or gv.tensor.kind == .q6_k);
++                    const use_u = can_sdot_in and (uv.tensor.kind == .q4_k or uv.tensor.kind == .q6_k);
++                    const use_d = can_sdot_down and (dv.tensor.kind == .q4_k or dv.tensor.kind == .q6_k);
++                    if (use_g or use_u) any_sdot = true;
++                    list[j] = .{
++                        .gate = gv.tensor,
++                        .up = uv.tensor,
++                        .down = dv.tensor,
++                        .gate_rep = if (use_g) f.lookupRepacked(gv.tensor) else null,
++                        .up_rep = if (use_u) f.lookupRepacked(uv.tensor) else null,
++                        .down_rep = if (use_d) f.lookupRepacked(dv.tensor) else null,
++                        .use_sdot_gate = use_g,
++                        .use_sdot_up = use_u,
++                        .use_sdot_down = use_d,
++                        .out = out[j * hidden ..].ptr,
++                    };
++                }
++                if (any_sdot) try gguf_sdot.quantize256(x, acts_buf[0..hidden_blocks], true);
++                try (try self.workers(threads)).expertsFast(list[0..ids.len], x, &acts_buf, hidden, inter, limit);
++                return;
++            }
++            var list: [16]@import("cpu_gguf_pool.zig").Expert = undefined;
++            if (ids.len > list.len or out.len != ids.len * hidden) return error.BadLingGgufMatrix;
++            var buf: [128]u8 = undefined;
++            for (ids, 0..) |id, j| list[j] = .{
++                .gate = (try f.view(try std.fmt.bufPrint(&buf, "{s}experts.{d}.gate_proj.weight", .{ prefix, id }))).tensor,
++                .up = (try f.view(try std.fmt.bufPrint(&buf, "{s}experts.{d}.up_proj.weight", .{ prefix, id }))).tensor,
++                .down = (try f.view(try std.fmt.bufPrint(&buf, "{s}experts.{d}.down_proj.weight", .{ prefix, id }))).tensor,
++                .out = out[j * hidden ..].ptr,
++            };
++            try (try self.workers(threads)).experts(list[0..ids.len], x, hidden, inter, limit);
++        }
++
++        pub fn projectExpertsBatch(self: *WorkerSource, prefix: []const u8, ids: []const u32, count: usize, topk: usize, x: []const f32, out: []f32, hidden: usize, inter: usize, limit: f32, threads: usize) !void {
++            const f = self.file;
++            if (!f.fast_mode or count == 0 or count > 8 or topk == 0 or topk > 16 or ids.len != count * topk or x.len != count * hidden or out.len != count * topk * hidden or hidden > 2048 or inter > 1024)
++                return error.BadLingGgufMatrix;
++            const hidden_blocks = hidden / 256;
++            const can_sdot_in = hidden % 256 == 0 and count * hidden_blocks <= 64;
++            const can_sdot_down = inter % 256 == 0 and count * (inter / 256) <= 64;
++            var groups: [128]@import("cpu_gguf_pool.zig").FastExpertGroup = undefined;
++            var group_ids: [128]u32 = undefined;
++            var n_groups: usize = 0;
++            var any_sdot = false;
++            var buf: [128]u8 = undefined;
++            for (0..count) |t| {
++                for (0..topk) |j| {
++                    const eid = ids[t * topk + j];
++                    const slot_out = out[(t * topk + j) * hidden ..].ptr;
++                    var found: ?usize = null;
++                    for (0..n_groups) |gidx| if (group_ids[gidx] == eid and groups[gidx].n_rows < 8) {
++                        found = gidx;
++                        break;
++                    };
++                    if (found) |gidx| {
++                        const idx = groups[gidx].n_rows;
++                        groups[gidx].rows[idx] = @intCast(t);
++                        groups[gidx].outs[idx] = slot_out;
++                        groups[gidx].n_rows += 1;
++                    } else {
++                        const gv = try f.view(try std.fmt.bufPrint(&buf, "{s}experts.{d}.gate_proj.weight", .{ prefix, eid }));
++                        const uv = try f.view(try std.fmt.bufPrint(&buf, "{s}experts.{d}.up_proj.weight", .{ prefix, eid }));
++                        const dv = try f.view(try std.fmt.bufPrint(&buf, "{s}experts.{d}.down_proj.weight", .{ prefix, eid }));
++                        const use_g = can_sdot_in and (gv.tensor.kind == .q4_k or gv.tensor.kind == .q6_k);
++                        const use_u = can_sdot_in and (uv.tensor.kind == .q4_k or uv.tensor.kind == .q6_k);
++                        const use_d = can_sdot_down and (dv.tensor.kind == .q4_k or dv.tensor.kind == .q6_k);
++                        if (use_g or use_u) any_sdot = true;
++                        group_ids[n_groups] = eid;
++                        groups[n_groups] = .{
++                            .expert = .{
++                                .gate = gv.tensor,
++                                .up = uv.tensor,
++                                .down = dv.tensor,
++                                .gate_rep = if (use_g) f.lookupRepacked(gv.tensor) else null,
++                                .up_rep = if (use_u) f.lookupRepacked(uv.tensor) else null,
++                                .down_rep = if (use_d) f.lookupRepacked(dv.tensor) else null,
++                                .use_sdot_gate = use_g,
++                                .use_sdot_up = use_u,
++                                .use_sdot_down = use_d,
++                                .out = slot_out,
++                            },
++                            .n_rows = 1,
++                            .rows = .{ @intCast(t), 0, 0, 0, 0, 0, 0, 0 },
++                            .outs = .{ slot_out, undefined, undefined, undefined, undefined, undefined, undefined, undefined },
++                        };
++                        n_groups += 1;
++                    }
++                }
++            }
++            var acts_buf: [64]gguf_sdot.Activation256 = undefined;
++            if (any_sdot) {
++                for (0..count) |t| try gguf_sdot.quantize256(x[t * hidden ..][0..hidden], acts_buf[t * hidden_blocks ..][0..hidden_blocks], true);
++            }
++            try (try self.workers(threads)).expertsFastBatch(groups[0..n_groups], x, &acts_buf, count, hidden, inter, limit);
++        }
++
++        pub fn embed(self: *const WorkerSource, ids: []const u32, output: []f32) !void {
++            try self.file.embed(ids, output);
++        }
++    };
+     pub fn close(f: *File, io: std.Io) void {
+         if (f.htp_prefill) |*p| p.deinit();
+         if (f.htp_head) |*h| h.deinit();
+diff --git a/zig/src/families/ling/cpu_gguf_pool.zig b/zig/src/families/ling/cpu_gguf_pool.zig
+index 2358e45e0..89df55436 100644
+--- a/zig/src/families/ling/cpu_gguf_pool.zig
++++ b/zig/src/families/ling/cpu_gguf_pool.zig
+@@ -345,6 +345,28 @@ pub const Pool = struct {
+         return p;
+     }
+ 
++    /// Creates a pool explicitly pinned to `cpus` (1..8 cores) without inheriting the process-wide mask.
++    pub fn createPinned(a: std.mem.Allocator, io: std.Io, cpus: []const usize) !*Pool {
++        const threads = cpus.len;
++        if (threads == 0 or threads > 8) return error.CpuThreadCount;
++        const p = try a.create(Pool);
++        p.* = .{ .allocator = a, .io = io, .threads = threads };
++        errdefer p.destroy();
++        if (@import("builtin").os.tag == .linux) {
++            var mask: std.os.linux.cpu_set_t = @splat(0);
++            const rc = std.os.linux.sched_getaffinity(0, @sizeOf(std.os.linux.cpu_set_t), &mask);
++            if (std.os.linux.errno(rc) == .SUCCESS) p.saved_mask = mask;
++            for (cpus, 0..) |cpu, idx| p.allowed_cpus[idx] = cpu;
++            p.pin_enabled = true;
++        }
++        for (0..threads - 1) |id| {
++            p.workers[p.made] = try std.Thread.spawn(.{}, worker, .{ p, id });
++            p.made += 1;
++        }
++        if (p.pin_enabled) pinSingleCpu(p.allowed_cpus[0]);
++        return p;
++    }
++
+     pub fn destroy(p: *Pool) void {
+         p.stopping.store(true, .release);
+         p.mutex.lockUncancelable(p.io);
+diff --git a/zig/tests/ling_htp_card_bench.zig b/zig/tests/ling_htp_card_bench.zig
+index 072cebeab..aa62bf91d 100644
+--- a/zig/tests/ling_htp_card_bench.zig
++++ b/zig/tests/ling_htp_card_bench.zig
+@@ -1,4 +1,4 @@
+-//! Measurement harness: separate pp512/tg128, borrowed Session.step, no argmax/EOS.
++//! Private measurement harness: separate pp512/tg128, borrowed Session.step, no argmax/EOS.
+ const std = @import("std");
+ const cpu = @import("ling_cpu");
+ pub fn main(init: std.process.Init) !void {
+diff --git a/zig/tests/ling_htp_serve.zig b/zig/tests/ling_htp_serve.zig
+new file mode 100644
+index 000000000..3dff8efe7
+--- /dev/null
++++ b/zig/tests/ling_htp_serve.zig
+@@ -0,0 +1,591 @@
++//! Batched multi-stream Ling-3.0-tiny HTTP server with concurrent Hexagon HTP0 prefill + CPU decode.
++//! Private experimental server for VENTUNO Q (not for upstream PR).
++const std = @import("std");
++const cpu = @import("ling_cpu");
++const Pool = cpu.gguf.File.Pool;
++const WorkerSource = cpu.gguf.File.WorkerSource;
++const Config = cpu.Config;
++
++const usage =
++    "usage: ling-htp-serve [--port=8099] [--fast] [--chunk=512] [--htp-prefill[=LIB_DIR]] " ++
++    "[--htp-min-rows=32] [--htp-expert-layers=0] [--htp-budget-mib=2800] " ++
++    "[--decode-cores=0,1,2,3] [--prefill-cores=4,5,6,7] [--serialize-pd] " ++
++    "[--max-batch=8] [--max-ctx=2048] MODEL.gguf\n";
++
++fn argmax(values: []const f32) u32 {
++    var best: usize = 0;
++    for (values, 0..) |v, i| if (v > values[best]) {
++        best = i;
++    };
++    return @intCast(best);
++}
++
++fn parseCoreList(text: []const u8, out: *[8]usize) !usize {
++    var n: usize = 0;
++    var it = std.mem.tokenizeScalar(u8, text, ',');
++    while (it.next()) |tok| {
++        if (n >= 8) return error.CpuThreadCount;
++        out[n] = try std.fmt.parseInt(usize, tok, 10);
++        n += 1;
++    }
++    if (n == 0) return error.CpuThreadCount;
++    return n;
++}
++
++const DecodeReq = struct {
++    prompt_ids: []u32,
++    max_tokens: usize,
++    created_ns: i96,
++
++    mutex: std.Io.Mutex = .init,
++    done_cond: std.Io.Condition = .init,
++    done: bool = false,
++    err_msg: ?[]const u8 = null,
++
++    generated: std.ArrayList(u32) = .empty,
++    prefill_ns: i96 = 0,
++    decode_ns: i96 = 0,
++    wall_ns: i96 = 0,
++
++    fn deinit(self: *DecodeReq, a: std.mem.Allocator) void {
++        a.free(self.prompt_ids);
++        self.generated.deinit(a);
++    }
++};
++
++const ReadyStream = struct {
++    req: *DecodeReq,
++    state: *cpu.State,
++    next_id: u32,
++    decode_start_ns: i96,
++};
++
++const ServerState = struct {
++    a: std.mem.Allocator,
++    io: std.Io,
++    file: *cpu.gguf.File,
++    cfg: Config,
++    mode_label: []const u8,
++    use_htp: bool,
++    serialize_pd: bool,
++    chunk_rows: usize,
++    max_batch: usize,
++    max_ctx: u32,
++    decode_cpus: [8]usize,
++    decode_ncpus: usize,
++    prefill_cpus: [8]usize,
++    prefill_ncpus: usize,
++
++    prefill_mu: std.Io.Mutex = .init,
++    prefill_cv: std.Io.Condition = .init,
++    prefill_q: std.ArrayList(*DecodeReq) = .empty,
++
++    decode_mu: std.Io.Mutex = .init,
++    decode_cv: std.Io.Condition = .init,
++    decode_q: std.ArrayList(ReadyStream) = .empty,
++
++    // Used when --serialize-pd is set (e.g. CPU-only mode sharing fast cores 0-3).
++    pd_serial_mu: std.Io.Mutex = .init,
++    stopping: std.atomic.Value(bool) = .init(false),
++};
++
++fn finishReqError(io: std.Io, req: *DecodeReq, msg: []const u8) void {
++    req.mutex.lockUncancelable(io);
++    req.err_msg = msg;
++    req.done = true;
++    req.done_cond.signal(io);
++    req.mutex.unlock(io);
++}
++
++fn prefillWorker(srv: *ServerState) void {
++    const pool = Pool.createPinned(srv.a, srv.io, srv.prefill_cpus[0..srv.prefill_ncpus]) catch |err| {
++        std.debug.print("prefillWorker pool init failed: {s}\n", .{@errorName(err)});
++        return;
++    };
++    defer pool.destroy();
++    var src = WorkerSource.init(srv.file, pool, srv.use_htp);
++    var scratch = std.heap.ArenaAllocator.init(srv.a);
++    defer scratch.deinit();
++
++    const vocab = srv.cfg.vocab;
++    const logits = srv.a.alloc(f32, vocab) catch return;
++    defer srv.a.free(logits);
++    const max_picks = (srv.cfg.layers - srv.cfg.dense_layers) * srv.chunk_rows * srv.cfg.topk;
++    const picks = srv.a.alloc(u32, max_picks) catch return;
++    defer srv.a.free(picks);
++
++    while (!srv.stopping.load(.acquire)) {
++        srv.prefill_mu.lockUncancelable(srv.io);
++        while (srv.prefill_q.items.len == 0 and !srv.stopping.load(.acquire)) {
++            srv.prefill_cv.waitUncancelable(srv.io, &srv.prefill_mu);
++        }
++        if (srv.stopping.load(.acquire)) {
++            srv.prefill_mu.unlock(srv.io);
++            break;
++        }
++        const req = srv.prefill_q.orderedRemove(0);
++        srv.prefill_mu.unlock(srv.io);
++
++        const need_cap: usize = req.prompt_ids.len + req.max_tokens + 2;
++        if (need_cap > srv.max_ctx) {
++            finishReqError(srv.io, req, "prompt + max_tokens exceeds --max-ctx");
++            continue;
++        }
++        const st = srv.a.create(cpu.State) catch {
++            finishReqError(srv.io, req, "oom allocating state");
++            continue;
++        };
++        st.* = cpu.State.init(srv.a, srv.cfg, @intCast(need_cap)) catch {
++            srv.a.destroy(st);
++            finishReqError(srv.io, req, "oom initializing state");
++            continue;
++        };
++
++        var session = cpu.WorkerGguf.Session{
++            .a = srv.a,
++            .source = &src,
++            .config = srv.cfg,
++            .state = st.*,
++            .scratch = scratch,
++            .logits_buf = logits,
++            .picks_buf = picks,
++            .threads = srv.prefill_ncpus,
++        };
++        const t0 = std.Io.Clock.awake.now(srv.io).toNanoseconds();
++        var at: usize = 0;
++        var first_tok: u32 = 0;
++        var ok = true;
++        if (srv.serialize_pd) srv.pd_serial_mu.lockUncancelable(srv.io);
++        while (at < req.prompt_ids.len) {
++            const end = @min(req.prompt_ids.len, at + srv.chunk_rows);
++            const is_last = end == req.prompt_ids.len;
++            const view = session.prefillChunk(req.prompt_ids[at..end], is_last) catch |err| {
++                std.debug.print("prefill error: {s}\n", .{@errorName(err)});
++                ok = false;
++                break;
++            };
++            if (is_last) first_tok = argmax(view.logits);
++            at = end;
++        }
++        if (srv.serialize_pd) srv.pd_serial_mu.unlock(srv.io);
++        const t1 = std.Io.Clock.awake.now(srv.io).toNanoseconds();
++
++        // Keep updated state & reusable scratch/buffers without double-freeing.
++        st.* = session.state;
++        scratch = session.scratch;
++
++        if (!ok) {
++            st.deinit();
++            srv.a.destroy(st);
++            finishReqError(srv.io, req, "prefill failed");
++            continue;
++        }
++
++        req.prefill_ns = t1 - t0;
++        req.generated.append(srv.a, first_tok) catch {
++            st.deinit();
++            srv.a.destroy(st);
++            finishReqError(srv.io, req, "oom appending first token");
++            continue;
++        };
++
++        if (req.max_tokens <= 1) {
++            req.decode_ns = 0;
++            req.wall_ns = t1 - req.created_ns;
++            st.deinit();
++            srv.a.destroy(st);
++            req.mutex.lockUncancelable(srv.io);
++            req.done = true;
++            req.done_cond.signal(srv.io);
++            req.mutex.unlock(srv.io);
++            continue;
++        }
++
++        srv.decode_mu.lockUncancelable(srv.io);
++        srv.decode_q.append(srv.a, .{
++            .req = req,
++            .state = st,
++            .next_id = first_tok,
++            .decode_start_ns = t1,
++        }) catch {
++            srv.decode_mu.unlock(srv.io);
++            st.deinit();
++            srv.a.destroy(st);
++            finishReqError(srv.io, req, "oom enqueuing decode");
++            continue;
++        };
++        srv.decode_cv.signal(srv.io);
++        srv.decode_mu.unlock(srv.io);
++    }
++}
++
++fn decodeWorker(srv: *ServerState) void {
++    const pool = Pool.createPinned(srv.a, srv.io, srv.decode_cpus[0..srv.decode_ncpus]) catch |err| {
++        std.debug.print("decodeWorker pool init failed: {s}\n", .{@errorName(err)});
++        return;
++    };
++    defer pool.destroy();
++    // Decode NEVER uses HTP prefill; it stays on fast CPU cores with batched weights.
++    var src = WorkerSource.init(srv.file, pool, false);
++    var scratch = std.heap.ArenaAllocator.init(srv.a);
++    defer scratch.deinit();
++
++    const max_b = srv.max_batch;
++    const vocab = srv.cfg.vocab;
++    const logits = srv.a.alloc(f32, max_b * vocab) catch return;
++    defer srv.a.free(logits);
++    const moe_layers = srv.cfg.layers - srv.cfg.dense_layers;
++    const picks = srv.a.alloc(u32, moe_layers * max_b * srv.cfg.topk) catch return;
++    defer srv.a.free(picks);
++
++    var active: [8]ReadyStream = undefined;
++    var n_active: usize = 0;
++    var step_ids: [8]u32 = undefined;
++    var step_states: [8]*cpu.State = undefined;
++
++    while (!srv.stopping.load(.acquire)) {
++        // Pull any newly prefilled streams into active slots.
++        srv.decode_mu.lockUncancelable(srv.io);
++        while (n_active == 0 and srv.decode_q.items.len == 0 and !srv.stopping.load(.acquire)) {
++            srv.decode_cv.waitUncancelable(srv.io, &srv.decode_mu);
++        }
++        while (n_active < max_b and srv.decode_q.items.len > 0) {
++            active[n_active] = srv.decode_q.orderedRemove(0);
++            n_active += 1;
++        }
++        srv.decode_mu.unlock(srv.io);
++        if (srv.stopping.load(.acquire) and n_active == 0) break;
++        if (n_active == 0) continue;
++
++        for (0..n_active) |i| {
++            step_ids[i] = active[i].next_id;
++            step_states[i] = active[i].state;
++        }
++        _ = scratch.reset(.retain_capacity);
++        if (srv.serialize_pd) srv.pd_serial_mu.lockUncancelable(srv.io);
++        const step_res = cpu.WorkerGguf.decodeBatch(
++            scratch.allocator(),
++            &src,
++            &srv.cfg,
++            step_ids[0..n_active],
++            step_states[0..n_active],
++            srv.decode_ncpus,
++            logits[0 .. n_active * vocab],
++            picks[0 .. moe_layers * n_active * srv.cfg.topk],
++        );
++        if (srv.serialize_pd) srv.pd_serial_mu.unlock(srv.io);
++
++        if (step_res) |_| {
++            const now_ns = std.Io.Clock.awake.now(srv.io).toNanoseconds();
++            var i: usize = 0;
++            while (i < n_active) {
++                const tok = argmax(logits[i * vocab ..][0..vocab]);
++                const req = active[i].req;
++                req.generated.append(srv.a, tok) catch {
++                    active[i].state.deinit();
++                    srv.a.destroy(active[i].state);
++                    finishReqError(srv.io, req, "oom appending token");
++                    n_active -= 1;
++                    active[i] = active[n_active];
++                    continue;
++                };
++                active[i].next_id = tok;
++                if (req.generated.items.len >= req.max_tokens) {
++                    req.decode_ns = now_ns - active[i].decode_start_ns;
++                    req.wall_ns = now_ns - req.created_ns;
++                    active[i].state.deinit();
++                    srv.a.destroy(active[i].state);
++                    req.mutex.lockUncancelable(srv.io);
++                    req.done = true;
++                    req.done_cond.signal(srv.io);
++                    req.mutex.unlock(srv.io);
++                    n_active -= 1;
++                    active[i] = active[n_active];
++                } else {
++                    i += 1;
++                }
++            }
++        } else |err| {
++            std.debug.print("decodeBatch error: {s}\n", .{@errorName(err)});
++            for (0..n_active) |i| {
++                active[i].state.deinit();
++                srv.a.destroy(active[i].state);
++                finishReqError(srv.io, active[i].req, "decodeBatch failed");
++            }
++            n_active = 0;
++        }
++    }
++}
++
++const DecodeBody = struct {
++    prompt_ids: []u32,
++    max_tokens: usize = 64,
++};
++
++fn sendHttp(io: std.Io, stream: std.Io.net.Stream, status: []const u8, body: []const u8) void {
++    var wbuf: [4096]u8 = undefined;
++    var writer = stream.writer(io, &wbuf);
++    const w = &writer.interface;
++    w.print(
++        "HTTP/1.1 {s}\r\nContent-Type: application/json\r\nContent-Length: {d}\r\nConnection: close\r\n\r\n",
++        .{ status, body.len },
++    ) catch return;
++    w.writeAll(body) catch return;
++    w.flush() catch return;
++}
++
++fn handleConn(srv: *ServerState, stream: std.Io.net.Stream) void {
++    defer stream.close(srv.io);
++    var arena = std.heap.ArenaAllocator.init(srv.a);
++    defer arena.deinit();
++    const aa = arena.allocator();
++
++    var rbuf: [8192]u8 = undefined;
++    var reader = stream.reader(srv.io, &rbuf);
++    const r = &reader.interface;
++
++    // Read HTTP headers up to \r\n\r\n
++    var raw: std.ArrayList(u8) = .empty;
++    var header_end: ?usize = null;
++    while (raw.items.len < 65536) {
++        const line_byte = r.takeByte() catch break;
++        raw.append(aa, line_byte) catch return;
++        if (raw.items.len >= 4 and std.mem.eql(u8, raw.items[raw.items.len - 4 ..], "\r\n\r\n")) {
++            header_end = raw.items.len;
++            break;
++        }
++    }
++    const hend = header_end orelse return;
++    const headers = raw.items[0..hend];
++    const first_eol = std.mem.indexOf(u8, headers, "\r\n") orelse return;
++    const req_line = headers[0..first_eol];
++
++    if (std.mem.startsWith(u8, req_line, "GET /health")) {
++        const resp = std.fmt.allocPrint(
++            aa,
++            "{{\"status\":\"ok\",\"mode\":\"{s}\",\"max_batch\":{d},\"htp\":{s}}}\n",
++            .{ srv.mode_label, srv.max_batch, if (srv.use_htp) "true" else "false" },
++        ) catch return;
++        sendHttp(srv.io, stream, "200 OK", resp);
++        return;
++    }
++
++    if (!std.mem.startsWith(u8, req_line, "POST /v1/decode")) {
++        sendHttp(srv.io, stream, "404 Not Found", "{\"error\":\"not found\"}\n");
++        return;
++    }
++
++    // Parse Content-Length
++    var content_len: usize = 0;
++    var hlines = std.mem.splitSequence(u8, headers[first_eol + 2 ..], "\r\n");
++    while (hlines.next()) |hl| {
++        if (hl.len > 15 and std.ascii.eqlIgnoreCase(hl[0..15], "content-length:")) {
++            const v = std.mem.trim(u8, hl[15..], " \t");
++            content_len = std.fmt.parseInt(usize, v, 10) catch 0;
++        }
++    }
++    if (content_len == 0 or content_len > 2 * 1024 * 1024) {
++        sendHttp(srv.io, stream, "400 Bad Request", "{\"error\":\"invalid content-length\"}\n");
++        return;
++    }
++    const body_buf = aa.alloc(u8, content_len) catch return;
++    r.readSliceAll(body_buf) catch {
++        sendHttp(srv.io, stream, "400 Bad Request", "{\"error\":\"short body\"}\n");
++        return;
++    };
++
++    const parsed = std.json.parseFromSlice(DecodeBody, aa, body_buf, .{ .ignore_unknown_fields = true }) catch {
++        sendHttp(srv.io, stream, "400 Bad Request", "{\"error\":\"invalid json\"}\n");
++        return;
++    };
++    if (parsed.value.prompt_ids.len == 0 or parsed.value.max_tokens == 0) {
++        sendHttp(srv.io, stream, "400 Bad Request", "{\"error\":\"empty prompt_ids or max_tokens\"}\n");
++        return;
++    }
++
++    const req = srv.a.create(DecodeReq) catch return;
++    defer {
++        req.deinit(srv.a);
++        srv.a.destroy(req);
++    }
++    const owned_prompt = srv.a.dupe(u32, parsed.value.prompt_ids) catch return;
++    req.* = .{
++        .prompt_ids = owned_prompt,
++        .max_tokens = parsed.value.max_tokens,
++        .created_ns = std.Io.Clock.awake.now(srv.io).toNanoseconds(),
++    };
++
++    srv.prefill_mu.lockUncancelable(srv.io);
++    srv.prefill_q.append(srv.a, req) catch {
++        srv.prefill_mu.unlock(srv.io);
++        sendHttp(srv.io, stream, "500 Internal Server Error", "{\"error\":\"enqueue failed\"}\n");
++        return;
++    };
++    srv.prefill_cv.signal(srv.io);
++    srv.prefill_mu.unlock(srv.io);
++
++    req.mutex.lockUncancelable(srv.io);
++    while (!req.done) req.done_cond.waitUncancelable(srv.io, &req.mutex);
++    req.mutex.unlock(srv.io);
++
++    if (req.err_msg) |msg| {
++        const resp = std.fmt.allocPrint(aa, "{{\"error\":\"{s}\"}}\n", .{msg}) catch return;
++        sendHttp(srv.io, stream, "500 Internal Server Error", resp);
++        return;
++    }
++
++    const p_ms = @as(f64, @floatFromInt(req.prefill_ns)) / 1e6;
++    const d_ms = @as(f64, @floatFromInt(req.decode_ns)) / 1e6;
++    const w_ms = @as(f64, @floatFromInt(req.wall_ns)) / 1e6;
++    const p_tps = @as(f64, @floatFromInt(req.prompt_ids.len)) * 1e9 / @as(f64, @floatFromInt(@max(req.prefill_ns, 1)));
++    const gen_after_first = if (req.generated.items.len > 1) req.generated.items.len - 1 else 0;
++    const d_tps = if (gen_after_first > 0)
++        @as(f64, @floatFromInt(gen_after_first)) * 1e9 / @as(f64, @floatFromInt(@max(req.decode_ns, 1)))
++    else
++        0.0;
++
++    var aw: std.Io.Writer.Allocating = .init(aa);
++    const ow = &aw.writer;
++    ow.print(
++        "{{\"mode\":\"{s}\",\"prompt_tokens\":{d},\"generated_tokens\":{d},\"prefill_ms\":{d:.2},\"decode_ms\":{d:.2},\"wall_ms\":{d:.2},\"prefill_tok_s\":{d:.2},\"decode_tok_s\":{d:.2},\"token_ids\":[",
++        .{ srv.mode_label, req.prompt_ids.len, req.generated.items.len, p_ms, d_ms, w_ms, p_tps, d_tps },
++    ) catch return;
++    for (req.generated.items, 0..) |tid, idx| {
++        if (idx > 0) ow.writeByte(',') catch return;
++        ow.print("{d}", .{tid}) catch return;
++    }
++    ow.writeAll("]}\n") catch return;
++    sendHttp(srv.io, stream, "200 OK", aw.written());
++}
++
++pub fn main(init: std.process.Init) !void {
++    const a = init.gpa;
++    const args = try init.minimal.args.toSlice(init.arena.allocator());
++
++    var port: u16 = 8099;
++    var fast_mode = true;
++    var chunk_rows: usize = 512;
++    var chunk_explicit = false;
++    var htp_prefill_dir: ?[]const u8 = null;
++    var htp_min_rows: usize = 32;
++    var htp_expert_layers: usize = 0;
++    var htp_budget_mib: usize = 2800;
++    var max_batch: usize = 8;
++    var max_ctx: u32 = 2048;
++    var serialize_pd = false;
++    var decode_cpus: [8]usize = .{ 0, 1, 2, 3, 0, 0, 0, 0 };
++    var decode_ncpus: usize = 4;
++    var prefill_cpus: [8]usize = .{ 4, 5, 6, 7, 0, 0, 0, 0 };
++    var prefill_ncpus: usize = 4;
++    var model_path: ?[]const u8 = null;
++
++    for (args[1..]) |arg| {
++        if (std.mem.startsWith(u8, arg, "--port=")) {
++            port = try std.fmt.parseInt(u16, arg["--port=".len..], 10);
++        } else if (std.mem.eql(u8, arg, "--fast")) {
++            fast_mode = true;
++        } else if (std.mem.eql(u8, arg, "--exact")) {
++            fast_mode = false;
++        } else if (std.mem.startsWith(u8, arg, "--chunk=")) {
++            chunk_rows = try std.fmt.parseInt(usize, arg["--chunk=".len..], 10);
++            chunk_explicit = true;
++        } else if (std.mem.eql(u8, arg, "--htp-prefill")) {
++            htp_prefill_dir = "/opt/geniex/lib";
++        } else if (std.mem.startsWith(u8, arg, "--htp-prefill=")) {
++            htp_prefill_dir = arg["--htp-prefill=".len..];
++        } else if (std.mem.startsWith(u8, arg, "--htp-min-rows=")) {
++            htp_min_rows = try std.fmt.parseInt(usize, arg["--htp-min-rows=".len..], 10);
++        } else if (std.mem.startsWith(u8, arg, "--htp-expert-layers=")) {
++            htp_expert_layers = try std.fmt.parseInt(usize, arg["--htp-expert-layers=".len..], 10);
++        } else if (std.mem.startsWith(u8, arg, "--htp-budget-mib=")) {
++            htp_budget_mib = try std.fmt.parseInt(usize, arg["--htp-budget-mib=".len..], 10);
++        } else if (std.mem.startsWith(u8, arg, "--decode-cores=")) {
++            decode_ncpus = try parseCoreList(arg["--decode-cores=".len..], &decode_cpus);
++        } else if (std.mem.startsWith(u8, arg, "--prefill-cores=")) {
++            prefill_ncpus = try parseCoreList(arg["--prefill-cores=".len..], &prefill_cpus);
++        } else if (std.mem.eql(u8, arg, "--serialize-pd")) {
++            serialize_pd = true;
++        } else if (std.mem.startsWith(u8, arg, "--max-batch=")) {
++            max_batch = try std.fmt.parseInt(usize, arg["--max-batch=".len..], 10);
++            if (max_batch == 0 or max_batch > 8) return error.CpuRows;
++        } else if (std.mem.startsWith(u8, arg, "--max-ctx=")) {
++            max_ctx = try std.fmt.parseInt(u32, arg["--max-ctx=".len..], 10);
++        } else if (model_path == null and !std.mem.startsWith(u8, arg, "--")) {
++            model_path = arg;
++        } else {
++            std.debug.print("{s}", .{usage});
++            return error.Usage;
++        }
++    }
++    const mpath = model_path orelse {
++        std.debug.print("{s}", .{usage});
++        return error.Usage;
++    };
++    if (htp_prefill_dir == null and !chunk_explicit) chunk_rows = 64;
++
++    std.debug.print("ling-htp-serve: opening {s}...\n", .{mpath});
++    var file = try cpu.gguf.File.open(a, init.io, mpath);
++    defer file.close(init.io);
++    if (fast_mode) try file.enableFastMode(.sampled);
++    if (htp_prefill_dir) |dir| {
++        const info = try file.enableHtpPrefill(dir, 7, htp_min_rows, htp_expert_layers, htp_budget_mib * 1024 * 1024);
++        std.debug.print("ling-htp-serve: HTP0 ready tensors={d} expert_layers={d} used_mib={d} upload_ms={d:.1}\n", .{
++            info.tensors,
++            info.expert_layers,
++            info.used_bytes / (1024 * 1024),
++            @as(f64, @floatFromInt(info.upload_ns)) / 1e6,
++        });
++    }
++    try file.warmReadOnly();
++    const cfg = try file.config();
++
++    const mode_label = if (htp_prefill_dir != null) "fast+htp-pd" else if (fast_mode) "fast-cpu" else "exact-cpu";
++    var srv = ServerState{
++        .a = a,
++        .io = init.io,
++        .file = &file,
++        .cfg = cfg,
++        .mode_label = mode_label,
++        .use_htp = htp_prefill_dir != null,
++        .serialize_pd = serialize_pd,
++        .chunk_rows = chunk_rows,
++        .max_batch = max_batch,
++        .max_ctx = max_ctx,
++        .decode_cpus = decode_cpus,
++        .decode_ncpus = decode_ncpus,
++        .prefill_cpus = prefill_cpus,
++        .prefill_ncpus = prefill_ncpus,
++    };
++
++    const pt = try std.Thread.spawn(.{}, prefillWorker, .{&srv});
++    defer {
++        srv.stopping.store(true, .release);
++        srv.prefill_cv.broadcast(init.io);
++        pt.join();
++    }
++    const dt = try std.Thread.spawn(.{}, decodeWorker, .{&srv});
++    defer {
++        srv.stopping.store(true, .release);
++        srv.decode_cv.broadcast(init.io);
++        dt.join();
++    }
++
++    const addr: std.Io.net.IpAddress = .{ .ip4 = .loopback(port) };
++    var server = try addr.listen(init.io, .{ .reuse_address = true });
++    defer server.deinit(init.io);
++    std.debug.print("ling-htp-serve: listening on 127.0.0.1:{d} mode={s} max_batch={d} chunk={d}\n", .{
++        port, mode_label, max_batch, chunk_rows,
++    });
++
++    while (!srv.stopping.load(.acquire)) {
++        const stream = server.accept(init.io) catch |err| {
++            std.debug.print("accept error: {s}\n", .{@errorName(err)});
++            continue;
++        };
++        const t = std.Thread.spawn(.{}, handleConn, .{ &srv, stream }) catch {
++            stream.close(init.io);
++            continue;
++        };
++        t.detach();
++    }
++}
+-- 
+2.54.0 (Apple Git-157)
+
