@@ -21,6 +21,8 @@ A previous binary's same-day recheck is preserved separately in `receipts/ling-h
 
 ## Experimental batched multi-stream server (5 December 2026)
 
+![Ling-3.0-tiny on ARM CPU + Hexagon NPU, 5 Dec 2026](card.png)
+
 **Approximate output (Hexagon prompt), local experimental server, not an official TensorFold mode.** A single-process HTTP server (`ling-htp-serve`, patch `patches/0002-ling-batched-decode-htp-serve.mbox`; the measured board binary was built from source commit `09efe5392` atop `c35d99169`, and applying 0001 then 0002 to `BASE_COMMIT` gives exactly that source tree) adds batched multi-stream CPU decode (`decodeBatch`, verified byte-exact against serial `Session.step` across 4 streams in `zig build test-ling-cpu-host`) paired with Hexagon HTP0 512-token dense prompt prefill on the four fast cores (`0-3`, serialized per phase with `--serialize-pd`). Running prefill's CPU MoE layers on the four little cores (`4-7`) throttled prefill to 9.6 tok/s, so keeping both HTP0 prefill and batched CPU decode on the four fast cores was the fastest layout.
 
 Measured 5 December 2026 on VENTUNO Q (`Ling-3.0-tiny-Q4_K_M.gguf`, 512-token prompt + 64 free-running greedy tokens per stream, warm-up excluded, existing board services left running). Source receipt: `receipts/ling-htp-serve-20261205/results.json`.

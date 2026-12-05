@@ -53,7 +53,11 @@ recipes set the pattern these recipes follow.
   generated tokens matched. It is a command-line experiment outside TensorFold, not a TensorFold mode, and separate
   from the upstream Hexagon work by tgerighty
   ([ashhart/TensorFold#5275](https://github.com/ashhart/TensorFold/issues/5275)).
-- **NPU reads, CPU writes, for many users at once (5 December 2026).** The same recipe now adds a batched
+- **NPU reads, CPU writes, for many users at once (5 December 2026).**
+
+  ![Ling-3.0-tiny on ARM CPU + Hexagon NPU, 5 Dec 2026](docs/ling-npu-cpu-card.png)
+
+  The same recipe now adds a batched
   server: the Hexagon NPU reads each prompt, and the 4 fast ARM cores write the answers for every user in one
   batch, so the weights are read once per step instead of once per user. With 8 users it served 55.5 tokens a
   second in total, against 40.9 for the same server on the CPU alone (+36%); prompt reading was 61, and answer
